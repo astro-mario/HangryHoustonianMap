@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Houston Food Map · @houstonsgotspice</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="anonymous"
+  />
+
+  <!-- App styles -->
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <span class="logo">🌶 Houston Food Map</span>
+      <span class="tagline">via @houstonsgotspice</span>
+      <span id="status-badge"></span>
+      <button id="refresh-btn">Refresh Feed</button>
+    </header>
+
+    <div id="content">
+      <!-- Sidebar -->
+      <aside id="sidebar">
+        <div id="sidebar-header">
+          <h2>Restaurants</h2>
+        </div>
+        <div id="filter-bar">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search by name, cuisine, address…"
+            autocomplete="off"
+          />
+        </div>
+        <div id="restaurant-list">
+          <div id="empty-state">
+            <div class="icon">🍽️</div>
+            Loading restaurants…
+          </div>
+        </div>
+      </aside>
+
+      <!-- Map -->
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <!-- Toast notifications container -->
+  <div id="toast-container"></div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV/XN/WPeE="
+    crossorigin="anonymous"
+  ></script>
+
+  <!-- App (ES modules) -->
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
