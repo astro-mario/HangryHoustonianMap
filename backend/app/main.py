@@ -2,28 +2,32 @@
 FastAPI application entry point.
 
 Startup sequence:
-  1. Create DB tables (idempotent)
+  1. Create DB tables (idempotent) + apply lightweight column migrations
   2. Register API routers
-  3. Mount /static → frontend/
-  4. Mount GET / → frontend/index.html
+  3. Mount /images -> data/images (cached photos), /static -> frontend/
+  4. Mount GET / -> frontend/index.html
   5. Start APScheduler background job for periodic RSS polling
+     (first run fires ~15s after boot so new data appears immediately)
 """
 
 import logging
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.database import SessionLocal, engine
+from app.database import SessionLocal, engine, ensure_schema
 from app.models import Base
 from app.routers import feed, restaurants
+from app.services.images import IMAGES_DIR
 from app.services.pipeline import run_pipeline
 
 logging.basicConfig(
@@ -44,9 +48,12 @@ async def _scheduled_pipeline_job():
     try:
         result = await run_pipeline(db)
         logger.info(
-            "Scheduled job complete — new: %d, restaurants: %d, errors: %d",
+            "Scheduled job complete -- new: %d, restaurants: %d, healed: %d, "
+            "images: %d, errors: %d",
             result["new_items_found"],
             result["restaurants_created"],
+            result.get("geocodes_healed", 0),
+            result.get("images_cached", 0),
             len(result["errors"]),
         )
     except Exception as exc:
@@ -58,18 +65,24 @@ async def _scheduled_pipeline_job():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # --- Startup ---
-    # Ensure the data directory exists
+    # Ensure the data directories exist
     os.makedirs("data", exist_ok=True)
+    IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Create all tables (no-op if they already exist)
+    # Create all tables (no-op if they already exist), then apply
+    # lightweight column additions for pre-existing databases
     Base.metadata.create_all(bind=engine)
+    ensure_schema()
     logger.info("Database tables initialised")
 
-    # Start background scheduler
+    # Start background scheduler. next_run_time fires the first poll shortly
+    # after boot (instead of waiting a full interval), which also triggers
+    # the self-heal pass for missing geocodes / images.
     scheduler = AsyncIOScheduler()
     scheduler.add_job(
         _scheduled_pipeline_job,
         trigger=IntervalTrigger(minutes=settings.poll_interval_minutes),
+        next_run_time=datetime.now() + timedelta(seconds=15),
         id="rss_pipeline",
         name="RSS Feed Pipeline",
         replace_existing=True,
@@ -77,7 +90,7 @@ async def lifespan(app: FastAPI):
     )
     scheduler.start()
     logger.info(
-        "Scheduler started — polling every %d min", settings.poll_interval_minutes
+        "Scheduler started -- polling every %d min", settings.poll_interval_minutes
     )
 
     yield
@@ -94,9 +107,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Allow local dev frontends to call the API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://localhost:8000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # API routers
 app.include_router(restaurants.router)
 app.include_router(feed.router)
+
+# Serve locally cached restaurant photos (downloaded by services/images.py)
+IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/images", StaticFiles(directory=str(IMAGES_DIR)), name="images")
 
 # Serve frontend static files
 if _FRONTEND_DIR.exists():

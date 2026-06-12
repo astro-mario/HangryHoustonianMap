@@ -1,101 +1,103 @@
 # Houston Food Map
 
-An automated map of Houston restaurant recommendations sourced from
-[@houstonsgotspice](https://instagram.com/houstonsgotspice) via RSS feed.
+A clean, map-first website that tracks every restaurant recommended by
+[@houstonsgotspice](https://instagram.com/houstonsgotspice) — automatically.
+
+New Instagram posts flow in via RSS, Claude extracts the restaurant details,
+the address is geocoded, the photo is cached, and the spot appears on the map.
+No manual steps.
 
 ## How it works
 
 ```
-RSS feed (rss.app) → RSS parser → Claude AI extraction → Nominatim geocoding → SQLite → FastAPI → Leaflet map
+RSS feed (rss.app) → RSS parser → Claude extraction → Nominatim geocoding
+                                                    → image caching
+                                                    → SQLite → FastAPI → Leaflet map
 ```
 
-1. **RSS parser** — fetches `https://rss.app/feeds/yalyVI7SA2C10Pz3.xml`, strips HTML descriptions
-2. **Claude extractor** — `claude-haiku-4-5-20251001` pulls name, address, cuisine, price, hours from post text
-3. **Geocoder** — Nominatim (OpenStreetMap) converts addresses to lat/lon
-4. **Storage** — SQLite via SQLAlchemy; deduplicates by RSS GUID
-5. **Scheduler** — APScheduler polls the feed every 60 min in the background
-6. **Frontend** — Leaflet map + sidebar with search and live feed refresh
+1. **RSS parser** — fetches the feed, strips HTML descriptions
+2. **Claude extractor** — `claude-haiku-4-5` pulls name, address, cuisine, price, hours from post text
+3. **Geocoder** — Nominatim (OpenStreetMap) with a fallback chain: exact address → address minus suite numbers → business name + city. Also captures the neighborhood.
+4. **Image cache** — Instagram CDN links expire, so each post photo is downloaded once to `backend/data/images/` and served from `/images/`
+5. **Self-heal** — every poll cycle retries failed geocodes and missing images
+6. **Scheduler** — APScheduler polls every 60 min; first run fires ~15s after startup
+7. **Frontend** — Infatuation-style UI: card list + Leaflet map (CARTO Positron tiles), cuisine/price filter chips, search, mobile list/map toggle
 
 ## Project structure
 
 ```
 hou-food-app/
 ├── backend/
-│   └── app/
-│       ├── config.py          # Settings (pydantic-settings + .env)
-│       ├── database.py        # SQLAlchemy engine + session
-│       ├── models.py          # ORM: FeedItem, Restaurant
-│       ├── schemas.py         # Pydantic API schemas
-│       ├── main.py            # FastAPI app + APScheduler lifespan
-│       ├── routers/
-│       │   ├── restaurants.py # GET /api/restaurants
-│       │   └── feed.py        # POST /api/feed/refresh, GET /api/feed/status
-│       └── services/
-│           ├── rss.py         # Fetch + parse RSS feed
-│           ├── extractor.py   # Claude AI restaurant extraction
-│           ├── geocoder.py    # Nominatim geocoding
-│           └── pipeline.py    # Orchestrates fetch → extract → geocode → store
+│   ├── app/
+│   │   ├── config.py          # Settings (pydantic-settings + .env)
+│   │   ├── database.py        # SQLAlchemy engine + lightweight migrations
+│   │   ├── models.py          # ORM: FeedItem, Restaurant
+│   │   ├── schemas.py         # Pydantic API schemas
+│   │   ├── main.py            # FastAPI app + APScheduler lifespan
+│   │   ├── routers/
+│   │   │   ├── restaurants.py # GET /api/restaurants
+│   │   │   └── feed.py        # POST /api/feed/refresh, GET /api/feed/status
+│   │   └── services/
+│   │       ├── rss.py         # Fetch + parse RSS feed
+│   │       ├── extractor.py   # Claude AI restaurant extraction
+│   │       ├── geocoder.py    # Nominatim geocoding w/ fallback chain
+│   │       ├── images.py      # Local photo caching
+│   │       └── pipeline.py    # fetch → extract → geocode → store → heal
+│   └── data/                  # SQLite DB + cached images (gitignored)
 ├── frontend/
 │   ├── index.html
 │   ├── css/styles.css
 │   └── js/
 │       ├── api.js             # Fetch wrapper for backend API
 │       ├── map.js             # Leaflet map + markers
-│       └── app.js             # App bootstrap + event wiring
-├── data/                      # SQLite DB (gitignored)
+│       └── app.js             # State, filters, rendering
+├── Dockerfile                 # Single-container production build
+├── render.yaml                # One-click Render deployment blueprint
 ├── .env.example
 ├── requirements.txt
 └── README.md
 ```
 
-## Setup
+## Run locally (Windows)
 
-### 1. Clone + create env file
+```powershell
+# 1. One-time setup
+copy .env.example .env
+# edit .env and set ANTHROPIC_API_KEY=sk-ant-...
 
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and set your Anthropic API key:
-```
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
-### 2. Create a virtual environment and install dependencies
-
-```bash
 python -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
+.venv\Scripts\activate
 pip install -r requirements.txt
-```
 
-### 3. Run the server
-
-```bash
+# 2. Start the server
 cd backend
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --port 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000).
+Open <http://localhost:8000>. About 15 seconds after startup the scheduler
+runs its first poll — new posts, retried geocodes, and cached photos all
+happen automatically. To force a run: click nothing, just wait, or
+`curl -X POST http://localhost:8000/api/feed/refresh`.
 
-### 4. Trigger the first RSS pull
+## Deploy (Render)
 
-Click **Refresh Feed** in the UI, or call the API directly:
+1. Push this repo to GitHub (the `.gitignore` keeps `.env` and `data/` out)
+2. In [Render](https://render.com): **New + → Blueprint** → pick the repo —
+   `render.yaml` configures everything including a persistent disk for the
+   database and photos
+3. Enter your `ANTHROPIC_API_KEY` when prompted
 
-```bash
-curl -X POST http://localhost:8000/api/feed/refresh
-```
-
-The scheduler will run automatically every 60 minutes after startup.
+Any Docker host works too: `docker build -t hou-food-map . && docker run -p 8000:8000 --env-file .env -v hou_data:/app/backend/data hou-food-map`
 
 ## API reference
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/api/restaurants` | List restaurants (supports `?cuisine=`, `?has_coordinates=true`, `?skip=`, `?limit=`) |
+| `GET` | `/api/restaurants` | List restaurants (`?cuisine=`, `?has_coordinates=true`, `?skip=`, `?limit=`) |
 | `GET` | `/api/restaurants/{id}` | Single restaurant |
-| `POST` | `/api/feed/refresh` | Manually trigger RSS pipeline |
+| `POST` | `/api/feed/refresh` | Manually trigger the pipeline (incl. self-heal) |
 | `GET` | `/api/feed/status` | Feed health + DB counts |
+| `GET` | `/images/{file}` | Locally cached restaurant photos |
 | `GET` | `/docs` | Auto-generated Swagger UI |
 
 ## Configuration
@@ -110,8 +112,13 @@ All settings live in `.env` (see `.env.example`):
 | `DATABASE_URL` | `sqlite:///./data/restaurants.db` | SQLAlchemy DB URL |
 | `NOMINATIM_USER_AGENT` | `hou-food-app/1.0` | Required by OSM ToS |
 
-## Deployment notes
+## Operational notes
 
-- The `data/` directory must be writable (SQLite file lives there)
-- Run `uvicorn app.main:app --workers 1` in production — SQLite + APScheduler are not safe with multiple workers. Migrate to PostgreSQL + Celery/ARQ for multi-worker deployments.
-- Nominatim has a 1 req/s rate limit built in; do not parallelise geocoding calls.
+- **Single worker only** — SQLite + APScheduler are not safe with multiple
+  workers. Migrate to PostgreSQL + a task queue for multi-worker deployments.
+- Nominatim's 1 req/s rate limit is built into the geocoder; healing is
+  capped at 10 geocode retries per cycle so a backlog can't stall a poll.
+- The RSS feed only carries recent posts. Older recommendations from the
+  account would need a one-time backfill (manual list or a scraping pass).
+- To track a different influencer, change `RSS_FEED_URL` (rss.app can build
+  a feed from any public Instagram account).

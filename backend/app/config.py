@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Resolve .env relative to this file: backend/app/config.py → ../../.env
+# Resolve .env relative to this file: backend/app/config.py -> ../../.env
 _ENV_FILE = Path(__file__).resolve().parent.parent.parent / ".env"
 
 
@@ -31,10 +31,14 @@ class Settings(BaseSettings):
     # Geocoding (Nominatim requires a descriptive user-agent per OSM ToS)
     nominatim_user_agent: str = "hou-food-app/1.0"
 
+    # Admin endpoints (backfill, delete). Enabled for local curation;
+    # set ENABLE_ADMIN=false in production so the public site is read-only.
+    enable_admin: bool = True
+
     # Server
     host: str = "0.0.0.0"
     port: int = 8000
 
 
-# Module-level singleton — import this everywhere
+# Module-level singleton - import this everywhere
 settings = Settings()

@@ -32,3 +32,32 @@ def get_db():
         yield db
     finally:
         db.close()
+
+
+def ensure_schema() -> None:
+    """
+    Lightweight SQLite migration: add columns that create_all() won't add to
+    pre-existing tables. Safe to run on every startup (no-op when current).
+
+    If this list grows beyond a couple of entries, switch to Alembic.
+    """
+    from sqlalchemy import inspect, text
+
+    _new_columns = {
+        "restaurants": [
+            ("neighborhood", "VARCHAR"),
+            ("image_path", "VARCHAR"),
+        ],
+    }
+
+    inspector = inspect(engine)
+    with engine.begin() as conn:
+        for table, columns in _new_columns.items():
+            if table not in inspector.get_table_names():
+                continue  # create_all() will build it with all columns
+            existing = {col["name"] for col in inspector.get_columns(table)}
+            for name, ddl_type in columns:
+                if name not in existing:
+                    conn.execute(
+                        text(f"ALTER TABLE {table} ADD COLUMN {name} {ddl_type}")
+                    )

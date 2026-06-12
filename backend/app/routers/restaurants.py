@@ -1,16 +1,22 @@
 """
-GET /api/restaurants   — paginated list of all restaurants
-GET /api/restaurants/{id} — single restaurant
+GET    /api/restaurants      - paginated list of all restaurants
+GET    /api/restaurants/{id} - single restaurant
+DELETE /api/restaurants/{id} - remove a restaurant (admin curation)
 """
 
+import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.database import get_db
 from app.models import Restaurant
 from app.schemas import RestaurantOut
+from app.services.images import IMAGES_DIR
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/restaurants", tags=["restaurants"])
 
@@ -58,3 +64,30 @@ def get_restaurant(restaurant_id: int, db: Session = Depends(get_db)):
     if not restaurant:
         raise HTTPException(status_code=404, detail="Restaurant not found")
     return restaurant
+
+
+@router.delete("/{restaurant_id}", status_code=204)
+def delete_restaurant(restaurant_id: int, db: Session = Depends(get_db)):
+    """
+    Remove a restaurant that doesn't belong on the map (e.g. a personal chef
+    that slipped through extraction). Also deletes its cached photo.
+
+    The source FeedItem stays marked processed, so the post will NOT be
+    re-ingested on future polls.
+    """
+    if not settings.enable_admin:
+        raise HTTPException(status_code=403, detail="Admin endpoints are disabled")
+
+    restaurant = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
+    if not restaurant:
+        raise HTTPException(status_code=404, detail="Restaurant not found")
+
+    if restaurant.image_path:
+        try:
+            (IMAGES_DIR / restaurant.image_path).unlink(missing_ok=True)
+        except OSError as exc:
+            logger.warning("Could not delete cached image: %s", exc)
+
+    logger.info("Deleting restaurant %d (%s)", restaurant.id, restaurant.name)
+    db.delete(restaurant)
+    db.commit()

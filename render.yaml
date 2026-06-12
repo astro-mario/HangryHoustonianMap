@@ -1,0 +1,23 @@
+# Render blueprint — deploy with one click once the repo is on GitHub:
+#   1. Push this repo to GitHub
+#   2. In Render: New + > Blueprint > select the repo
+#   3. Set ANTHROPIC_API_KEY when prompted
+#
+# The persistent disk keeps the SQLite DB and cached photos across deploys.
+
+services:
+  - type: web
+    name: hou-food-map
+    runtime: docker
+    plan: starter          # free tier sleeps after inactivity; starter stays warm
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false        # entered in the Render dashboard, never committed
+      - key: POLL_INTERVAL_MINUTES
+        value: "60"
+      - key: ENABLE_ADMIN
+        value: "false"   # public deployment is read-only
+    disk:
+      name: data
+      mountPath: /app/backend/data
+      sizeGB: 1
