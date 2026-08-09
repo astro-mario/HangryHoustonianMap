@@ -35,7 +35,7 @@ class FeedItem(Base):
 
     __tablename__ = "feed_items"
 
-    # RSS <guid> — stable identifier for deduplication
+    # RSS <guid> - stable identifier for deduplication
     id = Column(String, primary_key=True, index=True)
 
     title = Column(Text, nullable=True)
@@ -81,10 +81,12 @@ class Restaurant(Base):
     latitude = Column(Float, nullable=True)
     longitude = Column(Float, nullable=True)
     geocoded_at = Column(DateTime(timezone=True), nullable=True)
+    neighborhood = Column(String, nullable=True)  # e.g. "Montrose", "East End"
 
     # Source metadata
     post_url = Column(String, nullable=True)
-    image_url = Column(String, nullable=True)
+    image_url = Column(String, nullable=True)     # original Instagram CDN URL (expires)
+    image_path = Column(String, nullable=True)    # locally cached copy in data/images/
     pub_date = Column(DateTime(timezone=True), nullable=True)
 
     created_at = Column(DateTime(timezone=True), default=_now)

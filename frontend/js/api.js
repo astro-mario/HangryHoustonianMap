@@ -1,46 +1,33 @@
 /**
- * API client — thin wrapper around fetch() for the backend REST API.
- * All functions return parsed JSON or throw an Error with a human-readable message.
+ * Thin fetch wrapper for the backend API.
+ * All functions return parsed JSON or throw on non-2xx responses.
  */
 
-const API_BASE = "";   // same-origin; no CORS config needed
+const API = {
+  async _get(path) {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`GET ${path} failed: ${res.status}`);
+    return res.json();
+  },
 
-async function _request(path, options = {}) {
-  const response = await fetch(API_BASE + path, options);
-  if (!response.ok) {
-    let message = `HTTP ${response.status}`;
-    try {
-      const body = await response.json();
-      message = body.detail || body.message || message;
-    } catch (_) {}
-    throw new Error(message);
-  }
-  return response.json();
-}
+  async _post(path) {
+    const res = await fetch(path, { method: "POST" });
+    if (!res.ok) throw new Error(`POST ${path} failed: ${res.status}`);
+    return res.json();
+  },
 
-/**
- * Fetch all restaurants. Optionally filter by cuisine or presence of coordinates.
- * @param {{ cuisine?: string, hasCoordinates?: boolean }} [filters]
- */
-export async function fetchRestaurants(filters = {}) {
-  const params = new URLSearchParams({ limit: "500" });
-  if (filters.cuisine)        params.set("cuisine", filters.cuisine);
-  if (filters.hasCoordinates !== undefined)
-    params.set("has_coordinates", String(filters.hasCoordinates));
-  return _request(`/api/restaurants?${params}`);
-}
+  /** All restaurants, newest first (backend caps at 500). */
+  getRestaurants() {
+    return this._get("/api/restaurants?limit=500");
+  },
 
-/**
- * Trigger a manual RSS refresh.
- * @returns {{ status, new_items_found, restaurants_created, errors }}
- */
-export async function refreshFeed() {
-  return _request("/api/feed/refresh", { method: "POST" });
-}
+  /** Feed health: counts + last fetch time. */
+  getStatus() {
+    return this._get("/api/feed/status");
+  },
 
-/**
- * Get feed health stats.
- */
-export async function fetchFeedStatus() {
-  return _request("/api/feed/status");
-}
+  /** Manually trigger the RSS pipeline. */
+  refreshFeed() {
+    return this._post("/api/feed/refresh");
+  },
+};

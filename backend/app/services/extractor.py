@@ -10,13 +10,18 @@ Given the plain-text body of an Instagram post, uses Claude to extract:
   - Hours
   - A short description / highlight blurb
 
+Only extracts businesses with a fixed physical location the public can walk
+into (restaurants, bars, cafes, bakeries, groceries, markets...). Personal
+chefs, catering-only, and delivery-only businesses are filtered out — both
+by the prompt and by a defensive venue_type check in code.
+
 Returns a list of ExtractedRestaurant (one post can mention multiple locations).
-Returns an empty list if the post isn't about a restaurant / no useful data found.
+Returns an empty list if the post isn't about a qualifying food business.
 """
 
 import json
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 import anthropic
@@ -27,15 +32,41 @@ logger = logging.getLogger(__name__)
 
 _client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
 
+# Venue types we put on the map. Anything else the model returns is dropped.
+ALLOWED_VENUE_TYPES = {
+    "restaurant",
+    "bar",
+    "coffee_shop",
+    "bakery",
+    "dessert_shop",
+    "grocery",
+    "market",
+    "food_hall",
+    "food_truck",
+}
+
 _SYSTEM_PROMPT = """\
 You are a restaurant data extractor. You receive the text of an Instagram post
 from a Houston food influencer and return structured JSON.
 
+ONLY extract food/drink businesses with a FIXED PHYSICAL LOCATION that the
+public can visit in the greater Houston, TX area: restaurants, bars, coffee/tea
+shops, bakeries, dessert shops, grocery stores, food markets, food halls, and
+food trucks with a stated regular location.
+
+Return an EMPTY ARRAY for:
+- Personal chefs, private dining, or catering-only businesses
+- Home bakers / cooks who take orders by DM with no storefront
+- Meal-prep or delivery-only businesses
+- One-off events, festivals, or pop-ups with no permanent venue
+- Pure giveaways, personal stories, travel content outside the Houston area,
+  or posts not about a food business at all
+
 Rules:
 1. Extract ONLY explicitly stated information — never invent or hallucinate details.
 2. A single post may mention multiple locations; return an object for each.
-3. If the post is NOT about a restaurant/food business (e.g. it's a pure giveaway,
-   a personal story with no business, etc.), return an empty array.
+3. venue_type must be one of: restaurant, bar, coffee_shop, bakery,
+   dessert_shop, grocery, market, food_hall, food_truck.
 4. price_range should be "$", "$$", "$$$", or "$$$$" based on context clues.
    If unknown, omit the field.
 5. hours should be a human-readable string (e.g. "Mon–Fri 8am–10pm, Sat–Sun 9am–11pm").
@@ -47,6 +78,7 @@ Output format — a JSON array, no markdown fences:
 [
   {
     "name": "Restaurant Name",
+    "venue_type": "restaurant",
     "address": "123 Main St, Houston, TX 77002",
     "instagram_handle": "@handle",
     "cuisine": "Mexican",
@@ -116,6 +148,13 @@ def extract_restaurants(post_text: str) -> list[ExtractedRestaurant]:
         name = item.get("name", "").strip()
         if not name:
             continue
+
+        # Defensive venue gate — don't rely on the prompt alone
+        venue_type = (item.get("venue_type") or "").strip().lower()
+        if venue_type and venue_type not in ALLOWED_VENUE_TYPES:
+            logger.info("Dropping '%s' — venue_type '%s' not allowed", name, venue_type)
+            continue
+
         results.append(
             ExtractedRestaurant(
                 name=name,

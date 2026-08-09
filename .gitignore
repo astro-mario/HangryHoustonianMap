@@ -1,7 +1,8 @@
 # Environment
 .env
 
-# Database
+# Database + cached images (backend/data holds SQLite and photos)
+backend/data/
 data/*.db
 data/*.db-shm
 data/*.db-wal
