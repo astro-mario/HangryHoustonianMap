@@ -1,26 +1,10 @@
-# Environment
 .env
-
-# Database + cached images (backend/data holds SQLite and photos)
-backend/data/
-data/*.db
-data/*.db-shm
-data/*.db-wal
-
-# Python
 __pycache__/
 *.pyc
-*.pyo
+.pytest_cache/
 .venv/
 venv/
-*.egg-info/
-dist/
-build/
-
-# OS
 .DS_Store
 Thumbs.db
-
-# IDE
 .vscode/
 .idea/

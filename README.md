@@ -1,124 +1,168 @@
 # Houston Food Map
 
-A clean, map-first website that tracks every restaurant recommended by
-[@houstonsgotspice](https://instagram.com/houstonsgotspice) — automatically.
+A map of each restaurant that [@houstonsgotspice](https://instagram.com/houstonsgotspice)
+recommends on Instagram. Each restaurant shows its cuisine, price level,
+neighborhood, and the posts (with dates) that featured it.
 
-New Instagram posts flow in via RSS, Claude extracts the restaurant details,
-the address is geocoded, the photo is cached, and the spot appears on the map.
-No manual steps.
+The site is static. A scheduled GitHub Action updates the data one time each day.
+There is no server and no hosting cost.
 
 ## How it works
 
-```
-RSS feed (rss.app) → RSS parser → Claude extraction → Nominatim geocoding
-                                                    → image caching
-                                                    → SQLite → FastAPI → Leaflet map
-```
-
-1. **RSS parser** — fetches the feed, strips HTML descriptions
-2. **Claude extractor** — `claude-haiku-4-5` pulls name, address, cuisine, price, hours from post text
-3. **Geocoder** — Nominatim (OpenStreetMap) with a fallback chain: exact address → address minus suite numbers → business name + city. Also captures the neighborhood.
-4. **Image cache** — Instagram CDN links expire, so each post photo is downloaded once to `backend/data/images/` and served from `/images/`
-5. **Self-heal** — every poll cycle retries failed geocodes and missing images
-6. **Scheduler** — APScheduler polls every 60 min; first run fires ~15s after startup
-7. **Frontend** — Infatuation-style UI: card list + Leaflet map (CARTO Positron tiles), cuisine/price filter chips, search, mobile list/map toggle
-
-## Project structure
-
-```
-hou-food-app/
-├── backend/
-│   ├── app/
-│   │   ├── config.py          # Settings (pydantic-settings + .env)
-│   │   ├── database.py        # SQLAlchemy engine + lightweight migrations
-│   │   ├── models.py          # ORM: FeedItem, Restaurant
-│   │   ├── schemas.py         # Pydantic API schemas
-│   │   ├── main.py            # FastAPI app + APScheduler lifespan
-│   │   ├── routers/
-│   │   │   ├── restaurants.py # GET /api/restaurants
-│   │   │   └── feed.py        # POST /api/feed/refresh, GET /api/feed/status
-│   │   └── services/
-│   │       ├── rss.py         # Fetch + parse RSS feed
-│   │       ├── extractor.py   # Claude AI restaurant extraction
-│   │       ├── geocoder.py    # Nominatim geocoding w/ fallback chain
-│   │       ├── images.py      # Local photo caching
-│   │       └── pipeline.py    # fetch → extract → geocode → store → heal
-│   └── data/                  # SQLite DB + cached images (gitignored)
-├── frontend/
-│   ├── index.html
-│   ├── css/styles.css
-│   └── js/
-│       ├── api.js             # Fetch wrapper for backend API
-│       ├── map.js             # Leaflet map + markers
-│       └── app.js             # State, filters, rendering
-├── Dockerfile                 # Single-container production build
-├── render.yaml                # One-click Render deployment blueprint
-├── .env.example
-├── requirements.txt
-└── README.md
+```mermaid
+flowchart LR
+    IG[Instagram Graph API<br/>official] --> P[posts.json<br/>new posts only]
+    IN[data/inbox/*.json<br/>manual import] --> P
+    P --> C[Claude Haiku<br/>extracts restaurants]
+    C --> G[OpenStreetMap geocoder<br/>Google place ID as fallback]
+    G --> R[restaurants.json]
+    O[overrides.json<br/>your hand edits] --> B
+    R --> B[site/data/spots.json]
+    B --> S[GitHub Pages<br/>Leaflet map]
 ```
 
-## Run locally (Windows)
+1. **Get posts.** One Graph API call asks for the newest posts. The run stops at the
+   first page that has no new post.
+2. **Extract.** Claude reads the captions of new posts only and returns the name, address,
+   cuisine, price level, and a one-sentence summary in its own words.
+3. **Locate.** OpenStreetMap (Nominatim) converts the address to a map position.
+4. **Merge.** A second post about the same restaurant is added to that restaurant's
+   post list. It does not make a duplicate.
+5. **Build and deploy.** The Action commits the data and deploys `site/` to GitHub Pages.
 
-```powershell
-# 1. One-time setup
-copy .env.example .env
-# edit .env and set ANTHROPIC_API_KEY=sk-ant-...
+## Terms of service
 
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+| Service | How the project obeys the terms |
+|---|---|
+| Instagram | Only the official Graph API. No scraping, no RSS bridge, no stored photos. Photos and videos show through the official Instagram embed, on demand. Captions are deleted after extraction. |
+| OpenStreetMap | Maximum 1 geocoder request each second, a `User-Agent` header, attribution on the map. |
+| Google | Optional. Only the place ID is stored (the terms permit this). Google coordinates are not stored and not shown on the OpenStreetMap map (the terms forbid this). |
 
-# 2. Start the server
-cd backend
-uvicorn app.main:app --reload --port 8000
+## Token cost
+
+- A day with no new post makes **zero** Claude calls.
+- New captions go to Claude in groups of 8, so the instructions are sent one time for each group.
+- The model is `claude-haiku-5-5` at low effort, with structured output (no retries for bad JSON).
+- A typical new post costs much less than $0.001.
+
+## Setup
+
+### 1. Publish the site
+
+1. Merge this branch into `main`.
+2. In the repository: **Settings → Pages → Source → GitHub Actions**.
+3. **Actions → Update and deploy → Run workflow**.
+
+The site is now live, with an empty map. (GitHub Pages on a free plan needs a public repository.)
+
+### 2. Add the Claude key
+
+**Settings → Secrets and variables → Actions → New repository secret**
+
+| Secret | Value |
+|---|---|
+| `ANTHROPIC_API_KEY` | A key from <https://platform.claude.com> |
+
+### 3. Connect Instagram (official API)
+
+You do not control @houstonsgotspice, so use **Business Discovery**. Your own Instagram
+account reads the public posts of the target account. The target account must be a
+Business or Creator account.
+
+1. Change your own Instagram account to a Business or Creator account and connect it to a Facebook Page.
+2. Make an app at <https://developers.facebook.com> and add the Instagram product.
+3. Make a token with the permissions `instagram_basic` and `pages_show_list`
+   (Meta can also ask for `pages_read_engagement`). Use a Page token or a System User
+   token, because these tokens do not expire. A normal user token stops after 60 days.
+4. Find the ID of your Instagram account:
+   `GET /me/accounts?fields=instagram_business_account`.
+5. Add the secrets:
+
+| Secret | Value |
+|---|---|
+| `IG_ACCESS_TOKEN` | The token from step 3 |
+| `IG_USER_ID` | The ID of **your** Instagram Business account (step 4) |
+
+6. Run the workflow one time with **backfill** selected. This reads the full post history.
+
+Meta reference:
+<https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/business_discovery>
+
+**If the account owner gives you a token later:** set the repository variable
+`IG_MODE` to `owner`, and set `IG_USER_ID` to the ID of the @houstonsgotspice account.
+
+### 4. Optional settings
+
+| Name | Type | Purpose |
+|---|---|---|
+| `GOOGLE_MAPS_API_KEY` | secret | Places API (New). Used only when OpenStreetMap cannot find a restaurant. |
+| `IG_TARGET_USERNAME` | variable | A different account. Default: `houstonsgotspice`. |
+| `NOMINATIM_USER_AGENT` | variable | An app name and contact for OpenStreetMap, for example `my-food-map/1.0 (you@example.com)`. |
+
+## Before Instagram is connected: manual import
+
+Put a JSON file in `data/inbox/` and push it. The next run processes the file and deletes it.
+
+```json
+[
+  {
+    "post_url": "https://www.instagram.com/p/SHORTCODE/",
+    "caption": "The caption text",
+    "posted_at": "2026-11-01T18:00:00+0000"
+  }
+]
 ```
 
-Open <http://localhost:8000>. About 15 seconds after startup the scheduler
-runs its first poll — new posts, retried geocodes, and cached photos all
-happen automatically. To force a run: click nothing, just wait, or
-`curl -X POST http://localhost:8000/api/feed/refresh`.
+## Hand edits
 
-## Deploy (Render)
+`data/overrides.json` changes or hides a restaurant. The pipeline does not write to this file.
+The ID of a restaurant is its `id` in `data/restaurants.json`.
 
-1. Push this repo to GitHub (the `.gitignore` keeps `.env` and `data/` out)
-2. In [Render](https://render.com): **New + → Blueprint** → pick the repo —
-   `render.yaml` configures everything including a persistent disk for the
-   database and photos
-3. Enter your `ANTHROPIC_API_KEY` when prompted
+```json
+{
+  "spots": {
+    "some-restaurant": { "cuisine": "Viet-Cajun", "price": "$$" },
+    "pin-by-hand": { "lat": 29.7604, "lng": -95.3698, "neighborhood": "Downtown" },
+    "not-a-restaurant": { "hidden": true }
+  }
+}
+```
 
-Any Docker host works too: `docker build -t hou-food-map . && docker run -p 8000:8000 --env-file .env -v hou_data:/app/backend/data hou-food-map`
+## Run on your computer
 
-## API reference
+```bash
+pip install -r requirements.txt pytest
+```
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/api/restaurants` | List restaurants (`?cuisine=`, `?has_coordinates=true`, `?skip=`, `?limit=`) |
-| `GET` | `/api/restaurants/{id}` | Single restaurant |
-| `POST` | `/api/feed/refresh` | Manually trigger the pipeline (incl. self-heal) |
-| `GET` | `/api/feed/status` | Feed health + DB counts |
-| `GET` | `/images/{file}` | Locally cached restaurant photos |
-| `GET` | `/docs` | Auto-generated Swagger UI |
+```bash
+python -m pytest
+```
 
-## Configuration
+```bash
+python -m pipeline update
+```
 
-All settings live in `.env` (see `.env.example`):
+```bash
+python -m http.server 8000 -d site
+```
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `ANTHROPIC_API_KEY` | — | **Required.** Your Anthropic API key |
-| `RSS_FEED_URL` | `https://rss.app/feeds/yalyVI7SA2C10Pz3.xml` | Feed to poll |
-| `POLL_INTERVAL_MINUTES` | `60` | How often to check for new posts |
-| `DATABASE_URL` | `sqlite:///./data/restaurants.db` | SQLAlchemy DB URL |
-| `NOMINATIM_USER_AGENT` | `hou-food-app/1.0` | Required by OSM ToS |
+Then open <http://localhost:8000>.
 
-## Operational notes
+## Files
 
-- **Single worker only** — SQLite + APScheduler are not safe with multiple
-  workers. Migrate to PostgreSQL + a task queue for multi-worker deployments.
-- Nominatim's 1 req/s rate limit is built into the geocoder; healing is
-  capped at 10 geocode retries per cycle so a backlog can't stall a poll.
-- The RSS feed only carries recent posts. Older recommendations from the
-  account would need a one-time backfill (manual list or a scraping pass).
-- To track a different influencer, change `RSS_FEED_URL` (rss.app can build
-  a feed from any public Instagram account).
+```
+pipeline/
+  __main__.py     commands: update, update --backfill, build
+  instagram.py    official Graph API reader
+  extract.py      Claude extraction
+  geocode.py      OpenStreetMap geocoder + Google place ID fallback
+  store.py        data files, merge rules, site data build
+data/
+  posts.json        posts already seen (no captions)
+  restaurants.json  restaurant records
+  overrides.json    your hand edits
+  inbox/            manual import
+site/               the website (index.html, css, js, vendored Leaflet, data/spots.json)
+tests/              pipeline tests (no network)
+.github/workflows/update.yml   daily update + deploy
+```

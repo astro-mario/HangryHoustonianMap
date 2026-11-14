@@ -1,0 +1,80 @@
+# Daily: get new Instagram posts, update the data, deploy the site.
+# Also runs on a push to main and on demand (Actions tab > Run workflow).
+name: Update and deploy
+
+on:
+  schedule:
+    - cron: "17 15 * * *"   # one time each day, 15:17 UTC (morning in Houston)
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Read the full post history (use for the first run)"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: ["site/**", "data/**", "pipeline/**", ".github/workflows/update.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt pytest
+
+      - run: python -m pytest -q
+
+      - name: Update data
+        id: update
+        continue-on-error: true   # still commit and deploy the work that was saved
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
+          IG_MODE: ${{ vars.IG_MODE }}
+          IG_TARGET_USERNAME: ${{ vars.IG_TARGET_USERNAME }}
+          NOMINATIM_USER_AGENT: ${{ vars.NOMINATIM_USER_AGENT }}
+          BACKFILL: ${{ inputs.backfill && '--backfill' || '' }}
+        run: python -m pipeline update $BACKFILL
+
+      - name: Commit data changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data site/data
+          git diff --cached --quiet || (git commit -m "Update restaurant data" && git push)
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Report a failed update
+        if: steps.update.outcome == 'failure'
+        run: exit 1
+
+  deploy:
+    needs: update
+    if: always() && needs.update.result != 'cancelled'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
