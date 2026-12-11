@@ -205,11 +205,12 @@ def find_restaurants(client: anthropic.Anthropic, post_text: str) -> list[dict]:
         return []
     reply = client.messages.create(
         model=CLAUDE_MODEL,
-        max_tokens=1024,
+        max_tokens=4096,
         system=PROMPT,
         messages=[{"role": "user", "content": post_text}],
     )
-    raw = reply.content[0].text.strip()
+    # The reply can hold "thinking" blocks before the answer. Keep only the text.
+    raw = "".join(b.text for b in reply.content if b.type == "text").strip()
     raw = re.sub(r"^```(?:json)?|```$", "", raw, flags=re.MULTILINE).strip()
     try:
         found = json.loads(raw)
