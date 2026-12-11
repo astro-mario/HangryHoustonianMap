@@ -18,8 +18,9 @@ const pins = {}; // place id -> map pin
 
 // Escape text before putting it in HTML.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const latestPost = (p) => p.posts[p.posts.length - 1] || {};
-const meta = (p) => [p.cuisine, p.price].filter(Boolean).map(esc).join(" · ");
+// Newest post about a place (she often goes back to the same spot).
+const latestPost = (p) => [...p.posts].sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0] || {};
+const meta = (p) => [p.cuisine, p.neighborhood, p.price].filter(Boolean).map(esc).join(" · ");
 
 function popupHtml(p) {
   const post = latestPost(p);
@@ -39,7 +40,7 @@ function render() {
   const c = els.cuisine.value;
   const shown = places.filter((p) =>
     (!c || p.cuisine === c) &&
-    (!q || [p.name, p.cuisine, p.address, p.summary].join(" ").toLowerCase().includes(q))
+    (!q || [p.name, p.cuisine, p.neighborhood, p.address, p.summary].join(" ").toLowerCase().includes(q))
   );
 
   els.count.textContent = places.length
