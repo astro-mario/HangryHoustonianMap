@@ -1,6 +1,6 @@
 # Houston Food Map
 
-**Live map:** https://astro-mario.github.io/HouFoodApp/
+**Live map:** https://astro-mario.github.io/HangryHoustonianMap/
 
 A map of every restaurant that [@houstonsgotspice](https://instagram.com/houstonsgotspice)
 recommends on Instagram. It updates by itself every day.
@@ -36,7 +36,8 @@ There is no server and no database. The list of places is one file,
 | `site/restaurants.json` | The places. The script writes it; the page reads it. |
 | `site/images/` | Saved post photos. |
 | `data/processed_posts.json` | Posts the script already read, so it does not pay to read them twice. |
-| `.github/workflows/update-map.yml` | Runs the script every day, then puts `site/` online with GitHub Pages. |
+| `.github/workflows/update-map.yml` | Runs the script every day. |
+| `.github/workflows/publish-map.yml` | Puts `site/` online with GitHub Pages. |
 
 ## Where the posts come from
 
@@ -58,7 +59,7 @@ Both ways give the same kind of post list, so nothing else changes when you swit
 2. **Fill the map the first time.** In GitHub: Actions → "Update map" →
    Run workflow. After it finishes, `site/restaurants.json` has places in it.
 3. **Put the map online (free).** In GitHub: Settings → Pages → Source:
-   choose **GitHub Actions**. The "Update map" workflow then publishes the
+   choose **GitHub Actions**. The "Publish map" workflow then publishes the
    `site/` folder after each run. The map is at
    `https://astro-mario.github.io/<repository name>/`.
 

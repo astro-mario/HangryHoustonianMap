@@ -24,6 +24,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -45,7 +46,7 @@ INSTAGRAM_MAX_POSTS = int(os.environ.get("INSTAGRAM_MAX_POSTS", "100"))
 FEED_URL = os.environ.get("FEED_URL") or "https://rss.app/feeds/yalyVI7SA2C10Pz3.xml"
 CITY = os.environ.get("CITY", "Houston, TX")
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")
-USER_AGENT = "hou-food-map/2.0 (github.com/astro-mario/hou-food-app)"
+USER_AGENT = "hou-food-map/2.0 (github.com/astro-mario/HangryHoustonianMap)"
 
 # ------------------------------------------------------------ small helpers --
 
@@ -114,7 +115,16 @@ def get_posts() -> list[dict]:
         log("1. Getting posts from the Instagram API")
         return read_instagram_api(INSTAGRAM_ACCESS_TOKEN)
     log(f"1. Getting posts from the RSS feed: {FEED_URL}")
-    return read_feed(http_get(FEED_URL))
+    try:
+        return read_feed(http_get(FEED_URL))
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 402, 403, 404):
+            log(f"The RSS feed said 'HTTP {e.code}'. The feed is not available.")
+            log("This often means the rss.app plan or trial has ended, or the feed was deleted.")
+            log("Fix: make the feed work again at rss.app, or set a new FEED_URL")
+            log("(GitHub > Settings > Secrets and variables > Actions > Variables).")
+            sys.exit(1)
+        raise
 
 
 def read_instagram_api(token: str) -> list[dict]:
