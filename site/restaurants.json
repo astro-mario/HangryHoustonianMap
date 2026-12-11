@@ -1,1 +1,90 @@
-{"updated": null, "restaurants": []}
+{
+  "updated": "2026-12-11T17:04:39+00:00",
+  "restaurants": [
+    {
+      "id": "julep",
+      "name": "Julep",
+      "address": "1919 Washington Ave, Houston, TX",
+      "cuisine": null,
+      "price": null,
+      "summary": "Listed as a top Christmas bar, decked out for the holidays with ornaments on the ceiling, Santa decor, and holiday drinks.",
+      "lat": 29.767533,
+      "lng": -95.3778952,
+      "posts": [
+        {
+          "link": "https://www.instagram.com/p/DgyP8jZteQX",
+          "date": "2026-12-10",
+          "photo": "images/DgyP8jZteQX.jpg"
+        }
+      ]
+    },
+    {
+      "id": "johnny-s-gold-brick",
+      "name": "Johnny's Gold Brick",
+      "address": "2518 Yale St, Houston, TX",
+      "cuisine": null,
+      "price": null,
+      "summary": "Listed as a top Christmas bar, decked out for the holidays with ornaments on the ceiling, Santa decor, and holiday drinks.",
+      "lat": 29.8092194,
+      "lng": -95.3992501,
+      "posts": [
+        {
+          "link": "https://www.instagram.com/p/DgyP8jZteQX",
+          "date": "2026-12-10",
+          "photo": "images/DgyP8jZteQX.jpg"
+        }
+      ]
+    },
+    {
+      "id": "nickel-city",
+      "name": "Nickel City",
+      "address": "2910 McKinney St, Houston, TX",
+      "cuisine": null,
+      "price": null,
+      "summary": "Listed as a top Christmas bar, decked out for the holidays with ornaments on the ceiling, Santa decor, and holiday drinks.",
+      "lat": 29.746961,
+      "lng": -95.3485025,
+      "posts": [
+        {
+          "link": "https://www.instagram.com/p/DgyP8jZteQX",
+          "date": "2026-12-10",
+          "photo": "images/DgyP8jZteQX.jpg"
+        }
+      ]
+    },
+    {
+      "id": "the-toasted-coconut",
+      "name": "The Toasted Coconut",
+      "address": "1617 Richmond Ave, Houston, TX",
+      "cuisine": null,
+      "price": null,
+      "summary": "Listed as a top Christmas bar, decked out for the holidays with ornaments on the ceiling, Santa decor, and holiday drinks.",
+      "lat": 29.7341016,
+      "lng": -95.4002757,
+      "posts": [
+        {
+          "link": "https://www.instagram.com/p/DgyP8jZteQX",
+          "date": "2026-12-10",
+          "photo": "images/DgyP8jZteQX.jpg"
+        }
+      ]
+    },
+    {
+      "id": "lei-low",
+      "name": "Lei Low",
+      "address": "6412 N Main St, Houston, TX",
+      "cuisine": null,
+      "price": null,
+      "summary": "Listed as a top Christmas bar, decked out for the holidays with ornaments on the ceiling, Santa decor, and holiday drinks.",
+      "lat": 29.808666,
+      "lng": -95.3892845,
+      "posts": [
+        {
+          "link": "https://www.instagram.com/p/DgyP8jZteQX",
+          "date": "2026-12-10",
+          "photo": "images/DgyP8jZteQX.jpg"
+        }
+      ]
+    }
+  ]
+}
