@@ -1,5 +1,5 @@
-# 1. "update": runs the data script every morning and saves any new places.
-# 2. "publish": puts the site/ folder online with GitHub Pages.
+# Runs the data script every morning and saves any new places.
+# After it ends, "Publish map" puts the site online (see publish-map.yml).
 # You can also run it by hand: GitHub > Actions > "Update map" > Run workflow.
 name: Update map
 
@@ -7,21 +7,15 @@ on:
   schedule:
     - cron: "0 12 * * *" # 12:00 UTC = 6 AM Houston (winter time)
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["site/**"] # a change to the map page: publish it again
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: update-map
 
 jobs:
   update:
-    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -41,22 +35,3 @@ jobs:
           git add site data
           git diff --cached --quiet || git commit -m "Update map data"
           git push
-
-  publish:
-    needs: update
-    # Run after "update", or alone when the map page changed.
-    if: ${{ !cancelled() && (needs.update.result == 'success' || needs.update.result == 'skipped') }}
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: main # get the newest data that "update" just saved
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
-      - id: deploy
-        uses: actions/deploy-pages@v5
