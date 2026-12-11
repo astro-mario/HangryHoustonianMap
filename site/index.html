@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Houston Food Map</title>
+  <meta name="description" content="Every Houston spot from @houstonsgotspice, on one map.">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Houston Food Map</h1>
+      <p>Every spot from <a href="https://instagram.com/houstonsgotspice" target="_blank" rel="noopener">@houstonsgotspice</a>, on one map.</p>
+    </div>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search name, food, address…" aria-label="Search">
+      <select id="cuisine" aria-label="Cuisine"><option value="">All cuisines</option></select>
+      <button id="toggle" type="button">Show map</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="list" aria-label="Restaurant list">
+      <p id="count"></p>
+      <ul id="cards"></ul>
+    </section>
+    <div id="map" aria-label="Map"></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

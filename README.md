@@ -1,124 +1,101 @@
 # Houston Food Map
 
-A clean, map-first website that tracks every restaurant recommended by
-[@houstonsgotspice](https://instagram.com/houstonsgotspice) — automatically.
-
-New Instagram posts flow in via RSS, Claude extracts the restaurant details,
-the address is geocoded, the photo is cached, and the spot appears on the map.
-No manual steps.
+A map of every restaurant that [@houstonsgotspice](https://instagram.com/houstonsgotspice)
+recommends on Instagram. It updates by itself every day.
 
 ## How it works
 
-```
-RSS feed (rss.app) → RSS parser → Claude extraction → Nominatim geocoding
-                                                    → image caching
-                                                    → SQLite → FastAPI → Leaflet map
-```
-
-1. **RSS parser** — fetches the feed, strips HTML descriptions
-2. **Claude extractor** — `claude-haiku-4-5` pulls name, address, cuisine, price, hours from post text
-3. **Geocoder** — Nominatim (OpenStreetMap) with a fallback chain: exact address → address minus suite numbers → business name + city. Also captures the neighborhood.
-4. **Image cache** — Instagram CDN links expire, so each post photo is downloaded once to `backend/data/images/` and served from `/images/`
-5. **Self-heal** — every poll cycle retries failed geocodes and missing images
-6. **Scheduler** — APScheduler polls every 60 min; first run fires ~15s after startup
-7. **Frontend** — Infatuation-style UI: card list + Leaflet map (CARTO Positron tiles), cuisine/price filter chips, search, mobile list/map toggle
-
-## Project structure
+There are only two parts: a **data script** and a **map page**.
 
 ```
-hou-food-app/
-├── backend/
-│   ├── app/
-│   │   ├── config.py          # Settings (pydantic-settings + .env)
-│   │   ├── database.py        # SQLAlchemy engine + lightweight migrations
-│   │   ├── models.py          # ORM: FeedItem, Restaurant
-│   │   ├── schemas.py         # Pydantic API schemas
-│   │   ├── main.py            # FastAPI app + APScheduler lifespan
-│   │   ├── routers/
-│   │   │   ├── restaurants.py # GET /api/restaurants
-│   │   │   └── feed.py        # POST /api/feed/refresh, GET /api/feed/status
-│   │   └── services/
-│   │       ├── rss.py         # Fetch + parse RSS feed
-│   │       ├── extractor.py   # Claude AI restaurant extraction
-│   │       ├── geocoder.py    # Nominatim geocoding w/ fallback chain
-│   │       ├── images.py      # Local photo caching
-│   │       └── pipeline.py    # fetch → extract → geocode → store → heal
-│   └── data/                  # SQLite DB + cached images (gitignored)
-├── frontend/
-│   ├── index.html
-│   ├── css/styles.css
-│   └── js/
-│       ├── api.js             # Fetch wrapper for backend API
-│       ├── map.js             # Leaflet map + markers
-│       └── app.js             # State, filters, rendering
-├── Dockerfile                 # Single-container production build
-├── render.yaml                # One-click Render deployment blueprint
-├── .env.example
-├── requirements.txt
-└── README.md
+                 every day at 6 AM (GitHub Actions)
+                               │
+                               ▼
+  Instagram posts ──►  scripts/update_map.py
+  (RSS feed, or the     1. get new posts
+   Instagram API)       2. Claude reads each post and finds the restaurants
+                        3. OpenStreetMap finds each address on the map
+                        4. save the post photo
+                               │
+                               ▼
+                      site/restaurants.json   (the list of places)
+                               │
+                               ▼
+                      site/index.html         (the map page people visit)
 ```
 
-## Run locally (Windows)
+There is no server and no database. The list of places is one file,
+`site/restaurants.json`. You can open it and read it.
 
-```powershell
-# 1. One-time setup
-copy .env.example .env
-# edit .env and set ANTHROPIC_API_KEY=sk-ant-...
+| File | What it is |
+| --- | --- |
+| `scripts/update_map.py` | The data script. Each step has a comment. |
+| `site/index.html`, `site/app.js`, `site/style.css` | The map page. |
+| `site/restaurants.json` | The places. The script writes it; the page reads it. |
+| `site/images/` | Saved post photos. |
+| `data/processed_posts.json` | Posts the script already read, so it does not pay to read them twice. |
+| `.github/workflows/update-map.yml` | Runs the script every day. |
+| `netlify.toml` | Tells Netlify to put the `site/` folder online. |
 
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+## Where the posts come from
 
-# 2. Start the server
-cd backend
-uvicorn app.main:app --reload --port 8000
+The script can get posts in two ways. It picks one for you:
+
+1. **Instagram API (official).** Used when the secret `INSTAGRAM_ACCESS_TOKEN` is set.
+   This needs the influencer's permission. See "Switch to the Instagram API" below.
+2. **RSS feed (default).** Used when there is no Instagram token. Today this is
+   an [rss.app](https://rss.app) feed of @houstonsgotspice. To use another
+   feed, set the repository variable `FEED_URL`.
+
+Both ways give the same kind of post list, so nothing else changes when you switch.
+
+## Set up (one time)
+
+1. **Add your Claude API key.** In GitHub: Settings → Secrets and variables →
+   Actions → New repository secret. Name: `ANTHROPIC_API_KEY`. Get a key at
+   [console.anthropic.com](https://console.anthropic.com).
+2. **Fill the map the first time.** In GitHub: Actions → "Update map" →
+   Run workflow. After it finishes, `site/restaurants.json` has places in it.
+3. **Put the map online (free).** At [netlify.com](https://www.netlify.com),
+   choose "Import from Git" and pick this repository. Netlify reads
+   `netlify.toml` and publishes the `site/` folder. Each time the script saves
+   new places, Netlify updates the site.
+
+## Switch to the Instagram API (when the influencer says yes)
+
+1. At [developers.facebook.com](https://developers.facebook.com), make an app
+   and add the product "Instagram API with Instagram Login".
+2. The influencer logs in through that app and approves it. This gives an
+   access token for their account. (Their account must be a Business or
+   Creator account.)
+3. Add the token as a repository secret named `INSTAGRAM_ACCESS_TOKEN`.
+
+That is all. On the next run the script uses the API instead of the RSS feed.
+Note: long-lived tokens last about 60 days, so they must be refreshed.
+
+## Run it on your own computer
+
+```bash
+pip install -r scripts/requirements.txt
+export ANTHROPIC_API_KEY=sk-ant-...      # Windows: set ANTHROPIC_API_KEY=sk-ant-...
+python scripts/update_map.py             # update the data
+python -m http.server 8000 -d site       # then open http://localhost:8000
 ```
 
-Open <http://localhost:8000>. About 15 seconds after startup the scheduler
-runs its first poll — new posts, retried geocodes, and cached photos all
-happen automatically. To force a run: click nothing, just wait, or
-`curl -X POST http://localhost:8000/api/feed/refresh`.
+## Settings
 
-## Deploy (Render)
+All are optional, except `ANTHROPIC_API_KEY`.
 
-1. Push this repo to GitHub (the `.gitignore` keeps `.env` and `data/` out)
-2. In [Render](https://render.com): **New + → Blueprint** → pick the repo —
-   `render.yaml` configures everything including a persistent disk for the
-   database and photos
-3. Enter your `ANTHROPIC_API_KEY` when prompted
+| Name | Default | What it does |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | (none) | Lets the script ask Claude to read posts. |
+| `INSTAGRAM_ACCESS_TOKEN` | (none) | If set, read posts from the Instagram API. |
+| `INSTAGRAM_MAX_POSTS` | `100` | How many recent posts to read from the API. |
+| `FEED_URL` | the rss.app feed | RSS feed to read when there is no Instagram token. |
+| `CITY` | `Houston, TX` | City used to find addresses and filter posts. |
+| `CLAUDE_MODEL` | `claude-haiku-5-5` | Claude model that reads the posts. |
 
-Any Docker host works too: `docker build -t hou-food-map . && docker run -p 8000:8000 --env-file .env -v hou_data:/app/backend/data hou-food-map`
+## Old version
 
-## API reference
-
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/api/restaurants` | List restaurants (`?cuisine=`, `?has_coordinates=true`, `?skip=`, `?limit=`) |
-| `GET` | `/api/restaurants/{id}` | Single restaurant |
-| `POST` | `/api/feed/refresh` | Manually trigger the pipeline (incl. self-heal) |
-| `GET` | `/api/feed/status` | Feed health + DB counts |
-| `GET` | `/images/{file}` | Locally cached restaurant photos |
-| `GET` | `/docs` | Auto-generated Swagger UI |
-
-## Configuration
-
-All settings live in `.env` (see `.env.example`):
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `ANTHROPIC_API_KEY` | — | **Required.** Your Anthropic API key |
-| `RSS_FEED_URL` | `https://rss.app/feeds/yalyVI7SA2C10Pz3.xml` | Feed to poll |
-| `POLL_INTERVAL_MINUTES` | `60` | How often to check for new posts |
-| `DATABASE_URL` | `sqlite:///./data/restaurants.db` | SQLAlchemy DB URL |
-| `NOMINATIM_USER_AGENT` | `hou-food-app/1.0` | Required by OSM ToS |
-
-## Operational notes
-
-- **Single worker only** — SQLite + APScheduler are not safe with multiple
-  workers. Migrate to PostgreSQL + a task queue for multi-worker deployments.
-- Nominatim's 1 req/s rate limit is built into the geocoder; healing is
-  capped at 10 geocode retries per cycle so a backlog can't stall a poll.
-- The RSS feed only carries recent posts. Older recommendations from the
-  account would need a one-time backfill (manual list or a scraping pass).
-- To track a different influencer, change `RSS_FEED_URL` (rss.app can build
-  a feed from any public Instagram account).
+The first version (a Python server with a database) is still in the git
+history, before the "Start fresh" commit.
