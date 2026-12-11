@@ -1,5 +1,7 @@
 # Houston Food Map
 
+**Live map:** https://astro-mario.github.io/HouFoodApp/
+
 A map of every restaurant that [@houstonsgotspice](https://instagram.com/houstonsgotspice)
 recommends on Instagram. It updates by itself every day.
 
@@ -34,8 +36,7 @@ There is no server and no database. The list of places is one file,
 | `site/restaurants.json` | The places. The script writes it; the page reads it. |
 | `site/images/` | Saved post photos. |
 | `data/processed_posts.json` | Posts the script already read, so it does not pay to read them twice. |
-| `.github/workflows/update-map.yml` | Runs the script every day. |
-| `netlify.toml` | Tells Netlify to put the `site/` folder online. |
+| `.github/workflows/update-map.yml` | Runs the script every day, then puts `site/` online with GitHub Pages. |
 
 ## Where the posts come from
 
@@ -56,10 +57,10 @@ Both ways give the same kind of post list, so nothing else changes when you swit
    [console.anthropic.com](https://console.anthropic.com).
 2. **Fill the map the first time.** In GitHub: Actions → "Update map" →
    Run workflow. After it finishes, `site/restaurants.json` has places in it.
-3. **Put the map online (free).** At [netlify.com](https://www.netlify.com),
-   choose "Import from Git" and pick this repository. Netlify reads
-   `netlify.toml` and publishes the `site/` folder. Each time the script saves
-   new places, Netlify updates the site.
+3. **Put the map online (free).** In GitHub: Settings → Pages → Source:
+   choose **GitHub Actions**. The "Update map" workflow then publishes the
+   `site/` folder after each run. The map is at
+   `https://astro-mario.github.io/<repository name>/`.
 
 ## Switch to the Instagram API (when the influencer says yes)
 
