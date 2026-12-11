@@ -1,6 +1,6 @@
 # Houston Food Map
 
-**Live map:** https://astro-mario.github.io/HouFoodApp/
+**Live map:** https://astro-mario.github.io/HangryHoustonianMap/
 
 A map of every restaurant that [@houstonsgotspice](https://instagram.com/houstonsgotspice)
 recommends on Instagram. It updates by itself every day.
