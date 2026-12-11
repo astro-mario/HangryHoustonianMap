@@ -1,3 +1,0 @@
-# Netlify hosts the map for free. It publishes only the site/ folder.
-[build]
-  publish = "site"
