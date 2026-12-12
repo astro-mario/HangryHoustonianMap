@@ -35,21 +35,80 @@ There is no server and no database. The list of places is one file,
 | `site/index.html`, `site/app.js`, `site/style.css` | The map page. |
 | `site/restaurants.json` | The places. The script writes it; the page reads it. |
 | `site/images/` | Saved post photos. |
+| `data/extra_posts.txt` | Older posts you pasted by hand. |
 | `data/processed_posts.json` | Posts the script already read, so it does not pay to read them twice. |
 | `.github/workflows/update-map.yml` | Runs the script every day. |
 | `.github/workflows/publish-map.yml` | Puts `site/` online with GitHub Pages. |
 
 ## Where the posts come from
 
-The script can get posts in two ways. It picks one for you:
+The script can get posts in three ways. It picks the first one that is set up:
 
 1. **Instagram API (official).** Used when the secret `INSTAGRAM_ACCESS_TOKEN` is set.
    This needs the influencer's permission. See "Switch to the Instagram API" below.
-2. **RSS feed (default).** Used when there is no Instagram token. Today this is
+2. **Business Discovery (official).** Used when the secret `INSTAGRAM_LOOKUP_TOKEN`
+   is set. It uses *your own* Instagram account to read the influencer's public
+   posts, up to the last 50. See "Add the last 50 posts" below.
+3. **RSS feed (default).** Used when there is no Instagram token. Today this is
    an [rss.app](https://rss.app) feed of @houstonsgotspice. To use another
-   feed, set the repository variable `FEED_URL`.
+   feed, set the repository variable `FEED_URL`. An RSS feed only shows the
+   newest few posts, and it cannot go back in time.
 
-Both ways give the same kind of post list, so nothing else changes when you switch.
+All ways give the same kind of post list, so nothing else changes when you switch.
+
+The script also reads **`data/extra_posts.txt`** on every run. You can paste
+older posts there by hand (see below). It always adds new posts to the places
+already on the map. It never removes a place, and it reads each post only once.
+
+```
+  RSS feed or Instagram API ──┐
+                              ├──► new posts only ──► Claude ──► restaurants.json
+  data/extra_posts.txt ───────┘    (skips posts in
+  (posts you pasted)                processed_posts.json)
+```
+
+## Add the last 50 posts
+
+An RSS feed cannot get old posts. Use one of these two ways.
+You only need to do it one time.
+
+**Way A: paste the posts (no accounts, about 20 minutes).**
+
+1. On GitHub, open `data/extra_posts.txt` and click the pencil (Edit).
+2. For each post: paste its link (Share → Copy link), and under it paste the
+   post's caption. Put a line with only `---` between posts.
+3. Click "Commit changes". Then run Actions → "Update map" → Run workflow.
+
+Pasted posts show on the map with no photo. The "See the post" link still works.
+
+**Way B: Business Discovery (official API, about 30 minutes of setup).**
+
+This reads the influencer's posts with your *own* account. You never share a
+password, and the influencer does not need to do anything. Their account must
+be a Business or Creator account.
+
+1. Make your Instagram account a **professional** account (free):
+   Instagram → Settings → Account type and tools → Switch to professional account.
+2. Link it to a **Facebook Page** that you manage (Instagram → Settings →
+   Accounts Center, or Page settings → Linked accounts).
+3. At [developers.facebook.com](https://developers.facebook.com), make an app
+   (type "Business") and add the product "Instagram API with Facebook Login".
+   You are the app's admin, so you do not need App Review to use it yourself.
+4. In the [Graph API Explorer](https://developers.facebook.com/tools/explorer/),
+   pick your app, then "Get User Access Token" with these permissions:
+   `instagram_basic`, `instagram_manage_insights`, `pages_show_list`,
+   `pages_read_engagement`. Then use the Access Token Debugger to "Extend"
+   it to a long-lived token (about 60 days).
+5. Find your Instagram account id: in the Explorer, ask for
+   `me/accounts?fields=instagram_business_account`. The number in
+   `instagram_business_account.id` is your id.
+6. In GitHub → Settings → Secrets and variables → Actions:
+   - New **secret** `INSTAGRAM_LOOKUP_TOKEN` = the long-lived token.
+   - New **variable** `INSTAGRAM_LOOKUP_ACCOUNT_ID` = your Instagram account id.
+7. Run Actions → "Update map" → Run workflow.
+
+After this, every daily run reads the last 50 posts and adds the new ones.
+Make a new token before the old one ends (about every 60 days).
 
 ## Set up (one time)
 
@@ -92,7 +151,10 @@ All are optional, except `ANTHROPIC_API_KEY`.
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | (none) | Lets the script ask Claude to read posts. |
 | `INSTAGRAM_ACCESS_TOKEN` | (none) | If set, read posts from the Instagram API. |
-| `INSTAGRAM_MAX_POSTS` | `100` | How many recent posts to read from the API. |
+| `INSTAGRAM_LOOKUP_TOKEN` | (none) | If set, read posts with Business Discovery (your own account). |
+| `INSTAGRAM_LOOKUP_ACCOUNT_ID` | (none) | Your own Instagram professional account id. Needed with the token above. |
+| `INFLUENCER_USERNAME` | `houstonsgotspice` | Whose posts Business Discovery reads. |
+| `INSTAGRAM_MAX_POSTS` | `50` | How many recent posts to read from either Instagram API. |
 | `FEED_URL` | the rss.app feed | RSS feed to read when there is no Instagram token. |
 | `CITY` | `Houston, TX` | City used to find addresses and filter posts. |
 | `CLAUDE_MODEL` | `claude-haiku-5-5` | Claude model that reads the posts. |

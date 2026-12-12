@@ -2,10 +2,15 @@
 update_map.py - turns new Instagram posts into map data.
 
 What it does, step by step:
-  1. Get the newest Instagram posts. Two ways, the script picks one:
+  1. Get the newest Instagram posts. Three ways, the script picks one:
        - Instagram API: used when INSTAGRAM_ACCESS_TOKEN is set. Needs the
          influencer's permission (they log in and give you a token).
-       - RSS feed: used otherwise. Works today with no permission needed.
+       - Business Discovery: used when INSTAGRAM_LOOKUP_TOKEN is set. Uses YOUR
+         own Instagram professional account to read the influencer's public
+         posts with the official API. Can read the last 50 posts at once.
+       - RSS feed: used otherwise. Works today with no permission needed,
+         but it only shows the newest few posts.
+     It also reads any posts you pasted by hand into data/extra_posts.txt.
   2. Skip posts we already handled (listed in data/processed_posts.json).
   3. For each new post, ask Claude: "Which restaurants does this post talk about?"
   4. Look up each restaurant's address on OpenStreetMap to get a map location.
@@ -42,7 +47,12 @@ IMAGES_DIR = ROOT / "site" / "images"
 PROCESSED_FILE = ROOT / "data" / "processed_posts.json"
 
 INSTAGRAM_ACCESS_TOKEN = os.environ.get("INSTAGRAM_ACCESS_TOKEN", "")
-INSTAGRAM_MAX_POSTS = int(os.environ.get("INSTAGRAM_MAX_POSTS", "100"))
+INSTAGRAM_MAX_POSTS = int(os.environ.get("INSTAGRAM_MAX_POSTS") or "50")
+INSTAGRAM_LOOKUP_TOKEN = os.environ.get("INSTAGRAM_LOOKUP_TOKEN", "")
+INSTAGRAM_LOOKUP_ACCOUNT_ID = os.environ.get("INSTAGRAM_LOOKUP_ACCOUNT_ID", "")
+INFLUENCER_USERNAME = os.environ.get("INFLUENCER_USERNAME") or "houstonsgotspice"
+GRAPH_API = "https://graph.facebook.com/v23.0"
+EXTRA_POSTS_FILE = ROOT / "data" / "extra_posts.txt"
 FEED_URL = os.environ.get("FEED_URL") or "https://rss.app/feeds/yalyVI7SA2C10Pz3.xml"
 CITY = os.environ.get("CITY", "Houston, TX")
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")
@@ -98,6 +108,12 @@ def slugify(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
+def clean_link(link: str) -> str:
+    """One form for every post link: https://www.instagram.com/p/<id>"""
+    m = re.search(r"instagram\.com/(?:[^/]+/)?(?:p|reel|tv)/([A-Za-z0-9_-]+)", link or "")
+    return f"https://www.instagram.com/p/{m.group(1)}" if m else (link or "").strip()
+
+
 def post_id(link: str) -> str:
     """Short id of an Instagram post, from its link (instagram.com/p/<id>/)."""
     m = re.search(r"instagram\.com/(?:[^/]+/)?(?:p|reel)/([A-Za-z0-9_-]+)", link or "")
@@ -111,9 +127,24 @@ def post_id(link: str) -> str:
 
 
 def get_posts() -> list[dict]:
+    online = get_online_posts()
+    extra = read_extra_posts(EXTRA_POSTS_FILE)
+    if extra:
+        log(f"   + {len(extra)} posts you pasted in {EXTRA_POSTS_FILE.relative_to(ROOT)}")
+    # Online posts come first: they have a photo, pasted posts do not.
+    posts = online + extra
+    for post in posts:  # one link form for each post, so none is read twice
+        post["link"] = clean_link(post["link"])
+    return posts
+
+
+def get_online_posts() -> list[dict]:
     if INSTAGRAM_ACCESS_TOKEN:
         log("1. Getting posts from the Instagram API")
         return read_instagram_api(INSTAGRAM_ACCESS_TOKEN)
+    if INSTAGRAM_LOOKUP_TOKEN:
+        log(f"1. Getting @{INFLUENCER_USERNAME}'s posts with Business Discovery")
+        return read_business_discovery(INSTAGRAM_LOOKUP_TOKEN, INSTAGRAM_LOOKUP_ACCOUNT_ID)
     log(f"1. Getting posts from the RSS feed: {FEED_URL}")
     try:
         return read_feed(http_get(FEED_URL))
@@ -125,6 +156,70 @@ def get_posts() -> list[dict]:
             log("(GitHub > Settings > Secrets and variables > Actions > Variables).")
             sys.exit(1)
         raise
+
+
+def read_extra_posts(path: Path) -> list[dict]:
+    """Read posts pasted by hand. Each post is a link, then its caption.
+    A line with only --- goes between posts. A line "date: 2026-11-30" is optional.
+    Lines that start with # are notes and are skipped."""
+    if not path.exists():
+        return []
+    posts = []
+    for block in re.split(r"(?m)^\s*---\s*$", path.read_text(encoding="utf-8")):
+        lines = [ln for ln in block.strip().splitlines() if not ln.lstrip().startswith("#")]
+        link = next((ln.strip() for ln in lines if "instagram.com/" in ln), None)
+        if not link:
+            continue
+        date = None
+        text_lines = []
+        for ln in lines:
+            if ln.strip() == link:
+                continue
+            m = re.match(r"\s*date:\s*(\d{4}-\d{2}-\d{2})\s*$", ln, re.IGNORECASE)
+            if m:
+                date = m.group(1)
+            else:
+                text_lines.append(ln)
+        posts.append({"link": link, "text": "\n".join(text_lines).strip(), "image": None, "date": date})
+    return posts
+
+
+def read_business_discovery(token: str, my_account_id: str) -> list[dict]:
+    """Read another professional account's public posts with the official API.
+
+    You log in with YOUR OWN Instagram professional account (linked to a
+    Facebook Page). No password is shared, and the influencer does not need to
+    do anything. Their account must be a Business or Creator account.
+    """
+    if not my_account_id:
+        log("Please also set INSTAGRAM_LOOKUP_ACCOUNT_ID (your own Instagram account id).")
+        sys.exit(1)
+    fields = "caption,media_type,media_url,permalink,timestamp"
+    posts, after = [], None
+    while len(posts) < INSTAGRAM_MAX_POSTS:
+        media = "media" + (f".after({after})" if after else "") + f".limit(25){{{fields}}}"
+        url = f"{GRAPH_API}/{my_account_id}?" + urllib.parse.urlencode({
+            "fields": f"business_discovery.username({INFLUENCER_USERNAME}){{{media}}}",
+            "access_token": token,
+        })
+        try:
+            page = json.loads(http_get(url))["business_discovery"]["media"]
+        except urllib.error.HTTPError as e:
+            log(f"The Instagram API said 'HTTP {e.code}': {e.read()[:300]!r}")
+            log("This often means the token has ended (they last about 60 days). Make a new one.")
+            sys.exit(1)
+        for item in page.get("data", []):
+            image = item.get("media_url") if item.get("media_type") != "VIDEO" else None
+            posts.append({
+                "link": item["permalink"],
+                "text": item.get("caption") or "",
+                "image": image,
+                "date": (item.get("timestamp") or "")[:10] or None,
+            })
+        after = page.get("paging", {}).get("cursors", {}).get("after")
+        if not after or not page.get("data"):
+            break
+    return posts[:INSTAGRAM_MAX_POSTS]
 
 
 def read_instagram_api(token: str) -> list[dict]:
@@ -301,10 +396,15 @@ def main() -> int:
 
     data = read_json(RESTAURANTS_FILE, {"restaurants": []})
     restaurants = data["restaurants"]
-    processed = set(read_json(PROCESSED_FILE, []))
+    processed = {clean_link(link) for link in read_json(PROCESSED_FILE, [])}
 
     posts = get_posts()
-    new_posts = [p for p in posts if p["link"] not in processed]
+    seen = set(processed)
+    new_posts = []
+    for p in posts:
+        if p["link"] not in seen:
+            seen.add(p["link"])
+            new_posts.append(p)
     log(f"   {len(posts)} posts found, {len(new_posts)} new")
 
     for i, post in enumerate(new_posts, 1):
