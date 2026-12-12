@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T16:59:48+00:00",
+  "updated": "2026-12-12T17:07:22+00:00",
   "restaurants": [
     {
       "id": "julep",
@@ -144,8 +144,8 @@
       "cuisine": "Asian BBQ",
       "price": null,
       "summary": "Happy hour Mon-Fri 2-6pm: $5 frozen espresso martinis, $4 wonton chips, smoked wings. Also on Kirby.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.790771,
+      "lng": -95.4074354,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DgGrD2Ctg4Y",
@@ -161,8 +161,8 @@
       "cuisine": "Bar",
       "price": null,
       "summary": "Two-story Christmas bar in EaDo with three bars and a dance floor. Nov 21 - Dec 30, tickets needed.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7496152,
+      "lng": -95.3565606,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Df-sIT-NZj3",
@@ -178,8 +178,8 @@
       "cuisine": "Gulf Coast",
       "price": null,
       "summary": "Louisiana Gulf Coast food from Chef Graham Laborde: BBQ shrimp toast, crawfish bucatini and an oyster bar.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7497776,
+      "lng": -95.4604545,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Df3GDhCtgvA",
@@ -195,8 +195,8 @@
       "cuisine": "BBQ",
       "price": null,
       "summary": "Home of the Brazos Bottom Pecan Pie. Limited holiday pie boxes through mid-December.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7269684,
+      "lng": -95.4182681,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Df0gA3xtpRq",
@@ -212,8 +212,8 @@
       "cuisine": "American",
       "price": null,
       "summary": "Retro diner inside the Toyota Center with burgers, melts, tenders and milkshakes.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7507473,
+      "lng": -95.3622315,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfQdn9RNPzb",
@@ -229,8 +229,8 @@
       "cuisine": "American",
       "price": null,
       "summary": "Prime steaks and pastas with a strong seafood program: oysters, crudos and caviar lobster rolls.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.4848947,
+      "lng": -95.2164519,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfH8BgTNvf6",
@@ -246,8 +246,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "From Justin Yu and Bobby Heugel. Get the pici pasta and the fried lasagna.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7480177,
+      "lng": -95.3950547,
       "posts": [
         {
           "link": "https://www.instagram.com/p/De-QWlitufn",
@@ -263,8 +263,8 @@
       "cuisine": "Cocktail bar",
       "price": null,
       "summary": "Cocktail lounge with a Michelin Guide mention. $11 specialty cocktails at happy hour.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7867425,
+      "lng": -95.5166641,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Dec88KftDYs",
@@ -280,8 +280,8 @@
       "cuisine": "Latin",
       "price": null,
       "summary": "Coffee by day, cocktails by night in a Heights bungalow. Try the steak frites, fried fish and plantains.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7874881,
+      "lng": -95.3879828,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DeX0_JIt4yz",
@@ -297,8 +297,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "Fresh pasta rolled by hand every morning, at POST Houston and Conservatory Galleria.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7662235,
+      "lng": -95.3650002,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DeIR-SwN9bt",
@@ -314,8 +314,8 @@
       "cuisine": "Wine bar",
       "price": null,
       "summary": "Wine tasting room and bottle shop with weekly flights and happy hour every day 11am-5pm.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.766139,
+      "lng": -95.553004,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Dd7UuZNNo2B",
@@ -331,8 +331,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "Old-school Italian-American with huge portions. Try the Lobster Fra Diavolo and save room for cheesecake.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7417733,
+      "lng": -95.4402922,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DduO3CWt31I",
@@ -348,8 +348,8 @@
       "cuisine": "Cocktail bar",
       "price": null,
       "summary": "Hidden lounge behind Rossa Gelato with a garden patio and wood-fired pizza.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7145572,
+      "lng": -95.4545202,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DdSMcwAtESv",
@@ -365,8 +365,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "Roman-style pizza, pasta and sandwiches served from a restored train caboose. Try the Tony B.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7423987,
+      "lng": -95.3375371,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DdCqCUpB6nP",
@@ -382,8 +382,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "Seasonal menu and a strong wine list. The shrimp and the chocolate ice cream with cherries are must-orders.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7243531,
+      "lng": -95.3238111,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DcwtotyteBc",
@@ -399,8 +399,8 @@
       "cuisine": "Cocktail bar",
       "price": null,
       "summary": "Small speakeasy above Angie's Pizza with great cocktails.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7904709,
+      "lng": -95.4071657,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Dco0CS8N7BZ",
@@ -416,8 +416,8 @@
       "cuisine": "Cocktail bar",
       "price": null,
       "summary": "Mexican-American cocktail bar downtown. Happy hour Mon-Fri with 50% off bar bites and wine.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7632566,
+      "lng": -95.3587477,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DchRbnSNtuV",
@@ -433,8 +433,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "Tiny sandwich and gelato shop from the Mimo team. Get the mortadella panino.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7345428,
+      "lng": -95.3309446,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DccF0xPtMta",
@@ -450,8 +450,8 @@
       "cuisine": "Italian market",
       "price": null,
       "summary": "Italian market, cafe and deli in West U. Get the pistachio tiramisu.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7142897,
+      "lng": -95.409341,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DcZxB-fNhV0",
@@ -467,8 +467,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "24-seat Italian spot in Rice Village. Do not miss the spaghetti, and reserve ahead.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7142897,
+      "lng": -95.409341,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DcMntNsNVPG",
@@ -484,8 +484,8 @@
       "cuisine": "BBQ",
       "price": null,
       "summary": "Central Texas-style BBQ: brisket, dino beef ribs and banana pudding.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7947649,
+      "lng": -95.4100619,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DcBvsVStaYD",
@@ -501,8 +501,8 @@
       "cuisine": "Pizza",
       "price": null,
       "summary": "Wood-fired pizzas and handmade pastas from Chef Angelo Emiliani.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7904709,
+      "lng": -95.4071657,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Db_v8i5NIMG",
@@ -518,8 +518,8 @@
       "cuisine": "Mexican",
       "price": null,
       "summary": "Family-owned spot for mole poblano, cochinita pibil and chilaquiles.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.766219,
+      "lng": -95.4092925,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Db6mREWNrpz",
@@ -535,8 +535,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "One of the top 4 cheese wheel pastas in Houston.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7572102,
+      "lng": -95.3954116,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Db4DmukNNsh",
@@ -552,8 +552,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "One of the top 4 cheese wheel pastas in Houston.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7434855,
+      "lng": -95.4536981,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Db4DmukNNsh",
@@ -569,8 +569,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "One of the top 4 cheese wheel pastas in Houston.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7417891,
+      "lng": -95.4445798,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Db4DmukNNsh",
@@ -586,8 +586,8 @@
       "cuisine": "Italian",
       "price": null,
       "summary": "One of the top 4 cheese wheel pastas in Houston.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7564979,
+      "lng": -95.4573364,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Db4DmukNNsh",
@@ -620,8 +620,8 @@
       "cuisine": "Sushi",
       "price": null,
       "summary": "Fresh hand rolls from $5. Try the brown butter lobster roll.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.8025292,
+      "lng": -95.4104702,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Dboe-VNN_v4",
@@ -637,8 +637,8 @@
       "cuisine": "American",
       "price": null,
       "summary": "Old Hollywood-style restaurant. Order the Black Truffle Hamachi.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.750732,
+      "lng": -95.4612521,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DbjhqOVtzW1",
