@@ -178,8 +178,8 @@
       "cuisine": "Gulf Coast",
       "price": null,
       "summary": "Louisiana Gulf Coast food from Chef Graham Laborde: BBQ shrimp toast, crawfish bucatini and an oyster bar.",
-      "lat": 29.7497776,
-      "lng": -95.4604545,
+      "lat": 29.8031,
+      "lng": -95.4135,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Df3GDhCtgvA",
@@ -252,23 +252,6 @@
         {
           "link": "https://www.instagram.com/p/De-QWlitufn",
           "date": "2026-10-26",
-          "photo": null
-        }
-      ]
-    },
-    {
-      "id": "1111",
-      "name": "1111",
-      "address": null,
-      "cuisine": "Cocktail bar",
-      "price": null,
-      "summary": "Cocktail lounge with a Michelin Guide mention. $11 specialty cocktails at happy hour.",
-      "lat": 29.7867425,
-      "lng": -95.5166641,
-      "posts": [
-        {
-          "link": "https://www.instagram.com/p/Dec88KftDYs",
-          "date": "2026-10-13",
           "photo": null
         }
       ]
@@ -603,8 +586,8 @@
       "cuisine": "Steakhouse",
       "price": null,
       "summary": "Ranch-to-table Charolais-Wagyu steaks, plus a market to take the beef home.",
-      "lat": null,
-      "lng": null,
+      "lat": 30.1735,
+      "lng": -95.4655,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DbrJ02HtOvc",
