@@ -1,11 +1,33 @@
 // Map page: reads restaurants.json and shows each place as a card and a map pin.
 
 const map = L.map("map").setView([29.76, -95.37], 11); // Houston
-// Map tiles from OpenStreetMap. Free, no key needed.
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  maxZoom: 19,
-}).addTo(map);
+// Base map: OpenFreeMap "Liberty" style. It looks like Google or Apple street maps.
+// Free, no key needed. Data from OpenStreetMap.
+const ATTRIBUTION =
+  '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> ' +
+  '&copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> ' +
+  'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+
+if (L.maplibreGL) {
+  const base = L.maplibreGL({
+    style: "https://tiles.openfreemap.org/styles/liberty",
+    attribution: ATTRIBUTION,
+  }).addTo(map);
+  // Hide the map's own shop, bus-stop and other place icons,
+  // so only our restaurant pins stand out.
+  const gl = base.getMaplibreMap();
+  gl.on("style.load", () => {
+    for (const layer of gl.getStyle().layers) {
+      if (layer["source-layer"] === "poi") gl.setLayoutProperty(layer.id, "visibility", "none");
+    }
+  });
+} else {
+  // Backup: plain OpenStreetMap pictures, if the map library did not load.
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19,
+  }).addTo(map);
+}
 
 const els = {
   cards: document.getElementById("cards"),
