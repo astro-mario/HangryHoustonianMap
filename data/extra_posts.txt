@@ -1,0 +1,16 @@
+# Paste older @houstonsgotspice posts here, to add them to the map.
+#
+# For each post:
+#   1. Open the post on Instagram and copy its link (Share > Copy link).
+#   2. Paste the link on its own line.
+#   3. Paste the post's caption (its text) under the link.
+#   4. Put a line with only --- before the next post.
+# The date line is optional. Lines that start with # are notes; the script skips them.
+# The script reads each post only once, so you can leave old posts here.
+#
+# Example (remove the # signs to use it):
+# https://www.instagram.com/p/ABC123xyz/
+# date: 2026-11-30
+# Best birria in town at Example Tacos, 123 Main St, Houston, TX 77002 ...
+# ---
+

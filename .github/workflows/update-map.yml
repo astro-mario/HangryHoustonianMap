@@ -27,6 +27,10 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_LOOKUP_TOKEN: ${{ secrets.INSTAGRAM_LOOKUP_TOKEN }}
+          INSTAGRAM_LOOKUP_ACCOUNT_ID: ${{ vars.INSTAGRAM_LOOKUP_ACCOUNT_ID }}
+          INSTAGRAM_MAX_POSTS: ${{ vars.INSTAGRAM_MAX_POSTS }}
+          INFLUENCER_USERNAME: ${{ vars.INFLUENCER_USERNAME }}
           FEED_URL: ${{ vars.FEED_URL }}
       - name: Save changes
         run: |
