@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T17:04:39+00:00",
+  "updated": "2026-12-12T16:59:48+00:00",
   "restaurants": [
     {
       "id": "willie-g-s-seafood",
@@ -8,8 +8,8 @@
       "cuisine": "Seafood",
       "price": null,
       "summary": "Luxury seafood spot with a great-value happy hour: $10 cocktails, oysters and short rib sliders.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7507128,
+      "lng": -95.4565979,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Dg2s9CtBbWA",
@@ -110,8 +110,8 @@
       "cuisine": "Brazilian steakhouse",
       "price": "$$$",
       "summary": "All-you-can-eat fire-roasted meats like picanha and lamb chops, plus a gourmet salad bar.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.5135904,
+      "lng": -95.1169248,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DgyP0OjB2xg",
@@ -127,8 +127,8 @@
       "cuisine": "Desserts",
       "price": null,
       "summary": "Dubai donuts with pistachio and milk chocolate.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7364121,
+      "lng": -95.5503032,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DgvHIHmhlUd",
@@ -144,8 +144,8 @@
       "cuisine": "Middle Eastern",
       "price": null,
       "summary": "Favorite Middle Eastern charcoal chicken, in the same food court as Juice Time.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7364121,
+      "lng": -95.5503032,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DgvHIHmhlUd",
@@ -161,8 +161,8 @@
       "cuisine": "Mexican seafood",
       "price": null,
       "summary": "Coastal Mexican seafood from the Los Cucos family: aguachile, grilled octopus and shrimp tacos gobernador.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.8130788,
+      "lng": -95.460602,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DgqD_gcpCNA",
@@ -178,8 +178,8 @@
       "cuisine": "Coffee",
       "price": null,
       "summary": "Ethiopian coffee. One of 6 international coffee shops to try in Houston.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7433312,
+      "lng": -95.3697002,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfVDiTnhp-e",
@@ -200,8 +200,8 @@
       "cuisine": "Palestinian",
       "price": null,
       "summary": "Mediterranean market with a lunch and dinner counter and ready-made dishes like maklouba.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7410639,
+      "lng": -95.4103837,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfAVChPBaXv",
@@ -222,8 +222,8 @@
       "cuisine": "American",
       "price": null,
       "summary": "Open since 1972. Finish the Morgoth Burger and get a t-shirt.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7336196,
+      "lng": -95.4146292,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Dd4QoXxhypw",
@@ -238,14 +238,48 @@
       ]
     },
     {
+      "id": "goka",
+      "name": "Goka",
+      "address": "3503 W Dallas St, 2nd floor, Houston, TX",
+      "cuisine": "Japanese-Mediterranean",
+      "price": null,
+      "summary": "Try the hummus, the hot stone rice bowl, and the crispy rice pancake with bluefin tartare; the handroll cart runs until 2 AM.",
+      "lat": null,
+      "lng": null,
+      "posts": [
+        {
+          "link": "https://www.instagram.com/p/DggLZyPtxax",
+          "date": "2026-12-03",
+          "photo": "images/DggLZyPtxax.jpg"
+        }
+      ]
+    },
+    {
+      "id": "kirkwood",
+      "name": "Kirkwood",
+      "address": "11720 Katy Fwy, Houston, TX",
+      "cuisine": null,
+      "price": null,
+      "summary": "Holiday menu standouts are the Lobster Thermidor, Lobster Bisque, and Beef Carpaccio (through Jan 4), plus the Gingerbread Espresso Martini (through Dec 31).",
+      "lat": 29.785317,
+      "lng": -95.5912788,
+      "posts": [
+        {
+          "link": "https://www.instagram.com/p/DgdvsMfNCoI",
+          "date": "2026-12-02",
+          "photo": "images/DgdvsMfNCoI.jpg"
+        }
+      ]
+    },
+    {
       "id": "beikos",
       "name": "Beikos",
       "address": "8821 Westheimer Rd 109, Houston, TX 77063",
       "cuisine": "Turkish",
       "price": null,
       "summary": "Halal Turkish and Central Asian food. Try the dumplings, manti, lahmacun and Uzbek Tashkent tea.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7132122,
+      "lng": -95.5041842,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DgbFDauBQld",
@@ -261,8 +295,8 @@
       "cuisine": "Vietnamese",
       "price": null,
       "summary": "Go for bò né: sizzling steak and eggs for breakfast or brunch.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7941796,
+      "lng": -95.5423734,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DgYi0fNhACb",
@@ -278,13 +312,30 @@
       "cuisine": "Mexican",
       "price": null,
       "summary": "Handmade tamales for 66 years. Also inside the Houston Farmers Market.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.8380916,
+      "lng": -95.36487,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DgS0NCkBR1I",
           "date": "2026-11-28",
           "photo": null
+        }
+      ]
+    },
+    {
+      "id": "spec-s",
+      "name": "Spec's",
+      "address": null,
+      "cuisine": null,
+      "price": null,
+      "summary": "Seasonal Crown Royal Pecan Pies are back for the holidays, a Southern classic with a whiskey twist.",
+      "lat": 29.7617952,
+      "lng": -95.4207773,
+      "posts": [
+        {
+          "link": "https://www.instagram.com/p/DgJQ1pHNscV",
+          "date": "2026-11-25",
+          "photo": "images/DgJQ1pHNscV.jpg"
         }
       ]
     },
@@ -295,8 +346,8 @@
       "cuisine": "Middle Eastern cafe",
       "price": null,
       "summary": "Jordanian and Palestinian cafe with kanafa, desserts, fresh-roasted coffee, waffles and crepes.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7735251,
+      "lng": -95.8360161,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Df8M5IcBJAm",
@@ -329,8 +380,8 @@
       "cuisine": "Farmers market",
       "price": null,
       "summary": "Food market every 2nd and 4th Saturday in Meyerland.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.6894055,
+      "lng": -95.4928012,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Df5DXUqBoGN",
@@ -346,8 +397,8 @@
       "cuisine": "Bakery",
       "price": null,
       "summary": "Discount bread and snack store on a spot with bakeries since 1893.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.768838,
+      "lng": -95.389201,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfxvU8zBchu",
@@ -363,8 +414,8 @@
       "cuisine": "Persian bakery",
       "price": null,
       "summary": "Persian bakery run by a husband and wife who make everything from scratch.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7369677,
+      "lng": -95.5676797,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfxaKH-h2uD",
@@ -380,8 +431,8 @@
       "cuisine": "Chinese",
       "price": null,
       "summary": "Dumplings and Chinese food until 1 AM. Second location in Pearland.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.6929303,
+      "lng": -95.4154578,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfngB-SvVQU",
@@ -397,8 +448,8 @@
       "cuisine": "Mexican snacks",
       "price": null,
       "summary": "Bring any size chip bag and they load it up with toppings. Also on SH-249 and Airline Dr.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.8449181,
+      "lng": -95.3781073,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DdmMEXaBTO5",
@@ -419,8 +470,8 @@
       "cuisine": "Tortillas",
       "price": null,
       "summary": "One of the few Buc-ee's with a tortilla factory. Fresh tortillas, 12 for $3.99.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7787125,
+      "lng": -95.8475338,
       "posts": [
         {
           "link": "https://www.instagram.com/p/Dfk1PZfvnum",
@@ -436,8 +487,8 @@
       "cuisine": "Sushi",
       "price": null,
       "summary": "Fresh, flavorful sushi bar inside an Alief gas station.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7147652,
+      "lng": -95.5945862,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfkfUnYBqwc",
@@ -470,8 +521,8 @@
       "cuisine": "Korean BBQ",
       "price": null,
       "summary": "Premium Korean BBQ. Servers grill USDA Prime cuts and LA galbi at your table.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7025339,
+      "lng": -95.5712894,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfaK3-UvtoD",
@@ -487,8 +538,8 @@
       "cuisine": "Norwegian",
       "price": null,
       "summary": "Year-round snack store with fresh-baked breads (try the cinnamon bread) and a Christmas market in November.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7624253,
+      "lng": -95.4109326,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfYLIOChBMz",
@@ -521,8 +572,8 @@
       "cuisine": "Coffee",
       "price": null,
       "summary": "Colombian coffee. One of 6 international coffee shops to try in Houston.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7365675,
+      "lng": -95.573896,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfVDiTnhp-e",
@@ -538,8 +589,8 @@
       "cuisine": "Coffee",
       "price": null,
       "summary": "Yemeni coffee, also in Katy and Missouri City. One of 6 international coffee shops to try.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.9690942,
+      "lng": -95.6973474,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfVDiTnhp-e",
@@ -555,8 +606,8 @@
       "cuisine": "Coffee",
       "price": null,
       "summary": "Haitian coffee. One of 6 international coffee shops to try in Houston.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.830684,
+      "lng": -95.6852288,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfVDiTnhp-e",
@@ -572,8 +623,8 @@
       "cuisine": "Coffee",
       "price": null,
       "summary": "Bangladeshi coffee. One of 6 international coffee shops to try in Houston.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.749154,
+      "lng": -95.4971248,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfVDiTnhp-e",
@@ -589,8 +640,8 @@
       "cuisine": "Coffee",
       "price": null,
       "summary": "Houston coffee roaster's newest location on Washington Ave.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.770762,
+      "lng": -95.4223684,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DfFfc6lBwsC",
@@ -606,8 +657,8 @@
       "cuisine": "Mexican",
       "price": null,
       "summary": "Try the chapulines (grasshopper) tacos with lime, garlic and guac. Very spicy.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7051254,
+      "lng": -95.5331867,
       "posts": [
         {
           "link": "https://www.instagram.com/p/De9vn93hGqg",
@@ -623,8 +674,8 @@
       "cuisine": "Desserts",
       "price": null,
       "summary": "Giant fruit-filled cream desserts like mango and raspberry, plus creative matchas and lattes.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7361007,
+      "lng": -95.5990039,
       "posts": [
         {
           "link": "https://www.instagram.com/p/De4g3zqhxrm",
@@ -640,8 +691,8 @@
       "cuisine": "Mexican",
       "price": null,
       "summary": "Sunday-only restaurant on a farm with goat and beef birria, tamales and cafe de olla. Open 9am until sold out.",
-      "lat": null,
-      "lng": null,
+      "lat": 29.7788305,
+      "lng": -95.9406763,
       "posts": [
         {
           "link": "https://www.instagram.com/p/DSnWYmbD5w3",
