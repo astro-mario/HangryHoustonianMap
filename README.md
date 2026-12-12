@@ -2,7 +2,7 @@
 
 **Live map:** https://astro-mario.github.io/HangryHoustonianMap/
 
-A map of every restaurant that [@houstonsgotspice](https://instagram.com/houstonsgotspice)
+A map of every restaurant that [@hangryhoustonian](https://instagram.com/hangryhoustonian)
 recommends on Instagram. It updates by itself every day.
 
 ## How it works
@@ -50,7 +50,7 @@ The script can get posts in three ways. It picks the first one that is set up:
    is set. It uses *your own* Instagram account to read the influencer's public
    posts, up to the last 50. See "Add the last 50 posts" below.
 3. **RSS feed (default).** Used when there is no Instagram token. Today this is
-   an [rss.app](https://rss.app) feed of @houstonsgotspice. To use another
+   an [rss.app](https://rss.app) feed of @hangryhoustonian. To use another
    feed, set the repository variable `FEED_URL`. An RSS feed only shows the
    newest few posts, and it cannot go back in time.
 
@@ -153,7 +153,7 @@ All are optional, except `ANTHROPIC_API_KEY`.
 | `INSTAGRAM_ACCESS_TOKEN` | (none) | If set, read posts from the Instagram API. |
 | `INSTAGRAM_LOOKUP_TOKEN` | (none) | If set, read posts with Business Discovery (your own account). |
 | `INSTAGRAM_LOOKUP_ACCOUNT_ID` | (none) | Your own Instagram professional account id. Needed with the token above. |
-| `INFLUENCER_USERNAME` | `houstonsgotspice` | Whose posts Business Discovery reads. |
+| `INFLUENCER_USERNAME` | `hangryhoustonian` | Whose posts Business Discovery reads. |
 | `INSTAGRAM_MAX_POSTS` | `50` | How many recent posts to read from either Instagram API. |
 | `FEED_URL` | the rss.app feed | RSS feed to read when there is no Instagram token. |
 | `CITY` | `Houston, TX` | City used to find addresses and filter posts. |
