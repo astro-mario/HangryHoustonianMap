@@ -1,6 +1,28 @@
 {
-  "updated": "2026-12-12T17:07:22+00:00",
+  "updated": "2026-12-13T03:36:18+00:00",
   "restaurants": [
+    {
+      "id": "frosty-s-christmas-bar",
+      "name": "Frosty's Christmas Bar",
+      "address": "2106 Dallas St, Houston, TX 77003",
+      "cuisine": "Bar",
+      "price": null,
+      "summary": "Two-story Christmas bar in EaDo with three bars and a dance floor. Nov 21 - Dec 30, tickets needed.",
+      "lat": 29.7496152,
+      "lng": -95.3565606,
+      "posts": [
+        {
+          "link": "https://www.instagram.com/p/Df-sIT-NZj3",
+          "date": "2026-11-20",
+          "photo": null
+        },
+        {
+          "link": "https://www.instagram.com/p/Dg3rP6ctrZD",
+          "date": "2026-12-13",
+          "photo": "images/Dg3rP6ctrZD.jpg"
+        }
+      ]
+    },
     {
       "id": "julep",
       "name": "Julep",
@@ -150,23 +172,6 @@
         {
           "link": "https://www.instagram.com/p/DgGrD2Ctg4Y",
           "date": "2026-11-23",
-          "photo": null
-        }
-      ]
-    },
-    {
-      "id": "frosty-s-christmas-bar",
-      "name": "Frosty's Christmas Bar",
-      "address": "2106 Dallas St, Houston, TX 77003",
-      "cuisine": "Bar",
-      "price": null,
-      "summary": "Two-story Christmas bar in EaDo with three bars and a dance floor. Nov 21 - Dec 30, tickets needed.",
-      "lat": 29.7496152,
-      "lng": -95.3565606,
-      "posts": [
-        {
-          "link": "https://www.instagram.com/p/Df-sIT-NZj3",
-          "date": "2026-11-20",
           "photo": null
         }
       ]
