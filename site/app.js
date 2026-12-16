@@ -1,33 +1,6 @@
 // Map page: reads restaurants.json and shows each place as a card and a map pin.
 
-const map = L.map("map").setView([29.76, -95.37], 11); // Houston
-// Base map: OpenFreeMap "Liberty" style. It looks like Google or Apple street maps.
-// Free, no key needed. Data from OpenStreetMap.
-const ATTRIBUTION =
-  '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> ' +
-  '&copy; <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> ' +
-  'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
-
-if (L.maplibreGL) {
-  const base = L.maplibreGL({
-    style: "https://tiles.openfreemap.org/styles/liberty",
-    attribution: ATTRIBUTION,
-  }).addTo(map);
-  // Hide the map's own shop, bus-stop and other place icons,
-  // so only our restaurant pins stand out.
-  const gl = base.getMaplibreMap();
-  gl.on("style.load", () => {
-    for (const layer of gl.getStyle().layers) {
-      if (layer["source-layer"] === "poi") gl.setLayoutProperty(layer.id, "visibility", "none");
-    }
-  });
-} else {
-  // Backup: plain OpenStreetMap pictures, if the map library did not load.
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    maxZoom: 19,
-  }).addTo(map);
-}
+// The map itself (Google Maps, or a free backup) lives in map.js.
 
 const els = {
   cards: document.getElementById("cards"),
@@ -37,7 +10,6 @@ const els = {
   toggle: document.getElementById("toggle"),
 };
 let places = [];
-const pins = {}; // place id -> map pin
 
 // Escape text before putting it in HTML.
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -83,20 +55,15 @@ function render() {
   }).join("");
 
   const ids = new Set(shown.map((p) => p.id));
-  for (const [id, pin] of Object.entries(pins)) {
-    if (ids.has(id)) pin.addTo(map); else pin.remove();
-  }
+  for (const p of places) MapView.setVisible(p.id, ids.has(p.id));
 }
 
 function focus(id) {
-  const pin = pins[id];
   document.querySelectorAll(".card").forEach((el) => el.classList.toggle("active", el.dataset.id === id));
-  if (!pin) return;
+  if (!MapView.has(id)) return;
   document.body.classList.add("show-map");
   els.toggle.textContent = "Show list";
-  map.invalidateSize();
-  map.setView(pin.getLatLng(), 15);
-  pin.openPopup();
+  MapView.focus(id);
 }
 
 els.cards.addEventListener("click", (e) => {
@@ -108,17 +75,14 @@ els.cuisine.addEventListener("change", render);
 els.toggle.addEventListener("click", () => {
   const showMap = document.body.classList.toggle("show-map");
   els.toggle.textContent = showMap ? "Show list" : "Show map";
-  map.invalidateSize();
+  MapView.resize();
 });
 
 fetch("restaurants.json", { cache: "no-cache" })
   .then((r) => r.json())
   .then((data) => {
     places = data.restaurants || [];
-    for (const p of places) {
-      if (p.lat == null) continue;
-      pins[p.id] = L.marker([p.lat, p.lng], { title: p.name }).bindPopup(popupHtml(p));
-    }
+    for (const p of places) MapView.addPin(p, popupHtml(p));
     const cuisines = [...new Set(places.map((p) => p.cuisine).filter(Boolean))].sort();
     els.cuisine.innerHTML += cuisines.map((c) => `<option>${esc(c)}</option>`).join("");
     render();
