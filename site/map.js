@@ -94,10 +94,14 @@ const MapView = (() => {
       focus(id) {
         const m = markers[id];
         if (!m) return;
+        popup.close();
         map.setZoom(15);
-        map.panTo(m.position);
-        popup.setContent(pins.get(id).html);
-        popup.open({ anchor: m, map });
+        map.setCenter(m.position);
+        // Open the pop-up after the map stops moving, so it can pan to fit on small screens.
+        google.maps.event.addListenerOnce(map, "idle", () => {
+          popup.setContent(pins.get(id).html);
+          popup.open({ anchor: m, map });
+        });
       },
       resize() {}, // Google redraws by itself when its box changes size
       remove() { popup.close(); el.remove(); },
@@ -148,7 +152,8 @@ const MapView = (() => {
         const m = markers[id];
         if (!m) return;
         map.invalidateSize();
-        map.setView(m.getLatLng(), 15);
+        // Jump with no animation, so the pop-up can pan to fit on small screens.
+        map.setView(m.getLatLng(), 15, { animate: false });
         m.openPopup();
       },
       resize() { map.invalidateSize(); },
