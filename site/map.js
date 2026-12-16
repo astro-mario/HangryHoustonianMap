@@ -35,7 +35,9 @@ const MapView = (() => {
     const l = document.createElement("link");
     l.rel = "stylesheet";
     l.href = href;
-    document.head.appendChild(l);
+    // Put it before style.css, so the site's own map styles still win.
+    const site = document.querySelector('link[href="style.css"]');
+    document.head.insertBefore(l, site);
   }
 
   // ---- Google Maps ----
