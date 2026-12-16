@@ -83,7 +83,7 @@ const MapView = (() => {
         const m = new google.maps.marker.AdvancedMarkerElement({
           position: { lat: pin.place.lat, lng: pin.place.lng },
           title: pin.place.name,
-          content: new google.maps.marker.PinElement(pinStyle).element,
+          content: new google.maps.marker.PinElement(pinStyle),
           gmpClickable: true,
         });
         m.addEventListener("gmp-click", () => {
