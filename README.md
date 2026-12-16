@@ -33,6 +33,7 @@ There is no server and no database. The list of places is one file,
 | --- | --- |
 | `scripts/update_map.py` | The data script. Each step has a comment. |
 | `site/index.html`, `site/app.js`, `site/style.css` | The map page. |
+| `site/map.js`, `site/config.js` | The map itself: Google Maps if a key is set, else a free map. |
 | `site/restaurants.json` | The places. The script writes it; the page reads it. |
 | `site/images/` | Saved post photos. |
 | `data/extra_posts.txt` | Older posts you pasted by hand. |
@@ -122,6 +123,40 @@ Make a new token before the old one ends (about every 60 days).
    `site/` folder after each run. The map is at
    `https://astro-mario.github.io/<repository name>/`.
 
+## Use Google Maps
+
+The map uses **Google Maps** when you give it a Google key. With no key (or if
+Google refuses the key), it uses the free OpenFreeMap map. So nothing breaks.
+
+```
+  key set? ── yes ──► Google Maps ── key refused? ── yes ──┐
+     │                                                     ▼
+     └──────────── no ───────────────────────────►  free OpenFreeMap map
+```
+
+**Cost:** Google gives 10,000 map loads free each month. You must add a
+credit card, but a small site stays inside the free amount.
+
+1. **Make a key.** Go to [console.cloud.google.com](https://console.cloud.google.com),
+   make a project, and turn on billing. Then open
+   [Google Maps Platform → Credentials](https://console.cloud.google.com/google/maps-apis/credentials)
+   → Create credentials → API key.
+2. **Lock the key to this site.** Anyone can see the key in the page, so this
+   step is important. Open the key → Application restrictions → **Websites** →
+   add `astro-mario.github.io/*`. Under API restrictions, choose
+   **Maps JavaScript API**. Save.
+3. **Give the key to GitHub.** In GitHub: Settings → Secrets and variables →
+   Actions → **Variables** tab → New repository variable.
+   Name: `GOOGLE_MAPS_KEY`. Value: the key.
+4. **Publish.** Actions → "Publish map" → Run workflow. Now the map is Google Maps.
+
+**Optional: a cleaner map with fewer shop icons.** In the Google console, open
+Google Maps Platform → **Map Styles** → Create style. Turn off "Points of
+interest", and save. Then open **Map Management** → Create Map ID (type:
+JavaScript, Vector) and pick your style for it. Add the Map ID as a second
+repository variable named `GOOGLE_MAP_ID`, and run "Publish map" again.
+(Without your own Map ID, the map uses Google's normal look.)
+
 ## Switch to the Instagram API (when the influencer says yes)
 
 1. At [developers.facebook.com](https://developers.facebook.com), make an app
@@ -158,6 +193,8 @@ All are optional, except `ANTHROPIC_API_KEY`.
 | `FEED_URL` | the rss.app feed | RSS feed to read when there is no Instagram token. |
 | `CITY` | `Houston, TX` | City used to find addresses and filter posts. |
 | `CLAUDE_MODEL` | `claude-haiku-5-5` | Claude model that reads the posts. |
+| `GOOGLE_MAPS_KEY` (variable) | (none) | If set, the map is Google Maps. See "Use Google Maps". |
+| `GOOGLE_MAP_ID` (variable) | (none) | Your Google Map ID, for your own map style. |
 
 ## Old version
 

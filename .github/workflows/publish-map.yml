@@ -4,6 +4,8 @@
 #   - when the map page changes on main
 #   - by hand: GitHub > Actions > "Publish map" > Run workflow
 # Needs: Settings > Pages > Source = "GitHub Actions".
+# Optional: repository variables GOOGLE_MAPS_KEY and GOOGLE_MAP_ID turn on Google Maps.
+#   (Settings > Secrets and variables > Actions > Variables.) With no key, the free map is used.
 name: Publish map
 
 on:
@@ -34,6 +36,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: main # the newest places that "Update map" saved
+      - name: Put the Google Maps key in config.js (if one is set)
+        env:
+          KEY: ${{ vars.GOOGLE_MAPS_KEY }}
+          MAP_ID: ${{ vars.GOOGLE_MAP_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          cfg = {"googleMapsKey": os.environ.get("KEY", "").strip(),
+                 "googleMapId": os.environ.get("MAP_ID", "").strip()}
+          with open("site/config.js", "w") as f:
+              f.write("window.MAP_CONFIG = " + json.dumps(cfg) + ";\n")
+          print("Google Maps:", "on" if cfg["googleMapsKey"] else "off (free map)")
+          PY
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

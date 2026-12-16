@@ -57,6 +57,8 @@ main { flex: 1; display: grid; grid-template-columns: 390px 1fr; min-height: 0; 
 .leaflet-bar a { color: var(--ink); font-weight: 700; }
 .leaflet-bar a:hover { background: var(--gold); }
 .leaflet-popup-content { margin: 12px; font-family: var(--body); color: var(--ink); }
+/* Same look for the Google Maps pop-up */
+.gm-style .gm-style-iw-c { border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--ink); font-family: var(--body); color: var(--ink); }
 .popup { font-size: .87rem; line-height: 1.4; }
 .popup img { display: block; width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; border: 2px solid var(--ink); }
 .popup h3 { margin: 8px 0 4px; font-family: var(--head); font-weight: 800; font-size: 1.2rem; line-height: 1.1; }
