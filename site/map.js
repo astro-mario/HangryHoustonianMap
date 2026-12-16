@@ -67,11 +67,21 @@ const MapView = (() => {
     const markers = {};
     map.addListener("click", () => popup.close());
 
+    // Pin colors: the site's brand colors from style.css, if it has them.
+    const css = getComputedStyle(document.documentElement);
+    const color = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+    const pinStyle = {
+      background: color("--chili", "#e8432e"),
+      borderColor: color("--ink", "#2a1712"),
+      glyphColor: color("--cream", "#fff6ea"),
+    };
+
     return {
       draw(id, pin) {
         const m = new google.maps.marker.AdvancedMarkerElement({
           position: { lat: pin.place.lat, lng: pin.place.lng },
           title: pin.place.name,
+          content: new google.maps.marker.PinElement(pinStyle).element,
           gmpClickable: true,
         });
         m.addEventListener("gmp-click", () => {
