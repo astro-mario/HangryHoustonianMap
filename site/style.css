@@ -1,35 +1,76 @@
-* { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d1d1f; background: #faf8f5; height: 100vh; display: flex; flex-direction: column; }
-a { color: #c2410c; }
+/* Look: bright, warm and playful, like the @hangryhoustonian feed.
+   Change the colors here and the whole page follows. */
+:root {
+  --chili: #e8432e;      /* main color: hot-sauce red */
+  --chili-dark: #b92d1c;
+  --gold: #ffc23d;       /* sparkle yellow */
+  --cream: #fff6ea;      /* page background */
+  --ink: #2a1712;        /* text and outlines */
+  --muted: #7a5f55;
+  --line: #2a1712;
+  --radius: 16px;
+  --pop: 3px 3px 0 var(--ink); /* "sticker" shadow */
+  --head: "Bricolage Grotesque", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
 
-header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid #e7e2da; }
-h1 { margin: 0; font-size: 1.4rem; }
-header p { margin: 2px 0 0; color: #6b6b6b; font-size: .9rem; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--body); color: var(--ink); background: var(--cream); height: 100vh; display: flex; flex-direction: column; }
+a { color: var(--chili-dark); font-weight: 600; }
+
+/* Header */
+header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 14px 22px; background: var(--chili); color: #fff; border-bottom: 3px solid var(--ink); }
+h1 { margin: 0; font-family: var(--head); font-weight: 800; font-size: 1.75rem; letter-spacing: -.02em; line-height: 1.05; }
+.spark { display: inline-block; font-size: .8em; transform: rotate(-8deg); }
+header p { margin: 4px 0 0; color: #ffe9e3; font-size: .95rem; }
+header a { color: var(--gold); text-decoration: none; }
+header a:hover { text-decoration: underline; }
+
 .controls { display: flex; gap: 8px; flex-wrap: wrap; }
-.controls input, .controls select, .controls button { font: inherit; padding: 8px 10px; border: 1px solid #d6d0c6; border-radius: 8px; background: #fff; }
-.controls input { min-width: 220px; }
+.controls input, .controls select, .controls button { font: inherit; font-size: .95rem; padding: 9px 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); box-shadow: var(--pop); }
+.controls input { min-width: 240px; }
+.controls input:focus, .controls select:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+.controls button { background: var(--gold); font-weight: 700; cursor: pointer; }
 #toggle { display: none; }
 
-main { flex: 1; display: grid; grid-template-columns: 380px 1fr; min-height: 0; }
-#list { overflow-y: auto; padding: 12px; border-right: 1px solid #e7e2da; }
-#count { margin: 4px 4px 10px; color: #6b6b6b; font-size: .85rem; }
-#cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+/* List and map */
+main { flex: 1; display: grid; grid-template-columns: 390px 1fr; min-height: 0; }
+#list { overflow-y: auto; padding: 14px; border-right: 3px solid var(--ink); }
+#count { margin: 2px 4px 12px; color: var(--muted); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+#cards { list-style: none; margin: 0; padding: 0 4px 4px 0; display: grid; gap: 14px; }
 #map { height: 100%; }
 
-.card { display: flex; gap: 10px; padding: 10px; background: #fff; border: 1px solid #e7e2da; border-radius: 10px; cursor: pointer; }
-.card:hover, .card.active { border-color: #c2410c; }
-.card img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; flex: none; background: #eee; }
-.card h2 { margin: 0 0 2px; font-size: 1rem; }
-.card .meta { color: #6b6b6b; font-size: .8rem; }
-.card p { margin: 4px 0 0; font-size: .85rem; }
-.nomap { font-size: .75rem; color: #a16207; }
+/* Restaurant cards */
+.card { display: flex; gap: 12px; padding: 10px; background: #fff; border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: var(--pop); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.card:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+.card.active { background: #fff1c9; box-shadow: 5px 5px 0 var(--chili); }
+.card img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; flex: none; background: #f1e4d6; border: 2px solid var(--ink); }
+.card h2 { margin: 0 0 4px; font-family: var(--head); font-weight: 700; font-size: 1.1rem; line-height: 1.15; }
+.card .meta:not(:empty), .popup h3 + div:not(:empty) { display: inline-block; padding: 1px 10px; border-radius: 999px; background: var(--chili); color: #fff; font-size: .72rem; font-weight: 700; letter-spacing: .03em; }
+.card p { margin: 6px 0 0; font-size: .87rem; line-height: 1.4; color: #4a342c; }
+.nomap { margin-top: 6px; font-size: .75rem; font-weight: 700; color: var(--chili-dark); }
 
-.popup img { width: 100%; max-height: 160px; object-fit: cover; border-radius: 6px; }
-.popup h3 { margin: 6px 0 2px; }
+/* Map popups (the box that opens when you tap a pin) */
+.leaflet-popup-content-wrapper { border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 4px 4px 0 var(--ink); }
+.leaflet-popup-tip { box-shadow: none; border: 2px solid var(--ink); }
+.leaflet-bar { border: 2px solid var(--ink) !important; border-radius: 12px; box-shadow: var(--pop); overflow: hidden; }
+.leaflet-bar a { color: var(--ink); font-weight: 700; }
+.leaflet-bar a:hover { background: var(--gold); }
+.leaflet-popup-content { margin: 12px; font-family: var(--body); color: var(--ink); }
+.popup { font-size: .87rem; line-height: 1.4; }
+.popup img { display: block; width: 100%; max-height: 170px; object-fit: cover; border-radius: 10px; border: 2px solid var(--ink); }
+.popup h3 { margin: 8px 0 4px; font-family: var(--head); font-weight: 800; font-size: 1.2rem; line-height: 1.1; }
+.popup p { margin: 6px 0; }
+.popup p:last-child { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 0; font-size: 0; } /* hides the dot between links */
+.popup p:last-child a { font-size: .82rem; padding: 6px 12px; border: 2px solid var(--ink); border-radius: 999px; text-decoration: none; color: #fff; background: var(--chili); }
+.popup p:last-child a + a { background: var(--gold); color: var(--ink); }
 
 /* Phones: show list OR map, with a button to switch. */
 @media (max-width: 760px) {
+  header { padding: 12px 14px; }
+  h1 { font-size: 1.45rem; }
   main { grid-template-columns: 1fr; }
+  #list { border-right: 0; }
   #toggle { display: inline-block; }
   .controls input { min-width: 0; flex-basis: 100%; }
   .controls select { flex: 1; }
